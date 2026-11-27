@@ -407,6 +407,16 @@ function troopCounterReduceOf(
 /** 四种控制状态（混乱/犹豫/暴走/怯战）：洞察免疫、控制冲突、鸾凤和鸣「控制 +1 目标」共用同一口径 */
 const CONTROL_STATUS_TYPES: StatusType[] = ['confusion', 'rampage', 'cowardice', 'hesitation'];
 
+/**
+ * 野韭版本地实验开关（批量脚本 scripts/local_batch.mts 用）：只在 Node 里读环境变量。
+ * ⚠️ 引擎同时跑在浏览器里，浏览器没有 `process`——直接写 `process.env.X` 会让网页模拟报错
+ * 「process is not defined」（2026-11-27 线上事故）。浏览器里恒为 undefined = 开关全关。
+ */
+function localFlag(name: string): string | undefined {
+  const p = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+  return p?.env?.[name];
+}
+
 /** 宝物「击虚」计数维：持续性伤害（妖术/燃烧/恐慌/动摇/诅咒/引燃）+ 控制（混乱/暴走/怯战/犹豫） */
 const DOT_OR_CONTROL_TYPES: StatusType[] = [...CONTROL_STATUS_TYPES, 'sorcery', 'burning', 'panic', 'unrest', 'curse', 'ignite'];
 
@@ -9188,7 +9198,7 @@ function executeSkillOutputs(
         const alive = enemies.filter((u) => u.alive);
         pool = alive.length ? [alive.reduce((best, u) => (u.troops > best.troops ? u : best))] : [];
         // 敏感性开关（本地 2026-11-26）：SHIJI_TIE=random → 兵力并列最高时随机取一人（默认取阵位靠前者=大营）
-        if (process.env.SHIJI_TIE === 'random' && pool.length) {
+        if (localFlag('SHIJI_TIE') === 'random' && pool.length) {
           const top = alive.filter((u) => u.troops === pool[0].troops);
           if (top.length > 1) pool = [top[ctx.rng.int(top.length)]];
         }
@@ -10185,15 +10195,15 @@ function executeSkillOutputs(
       }
       case 'remove_debuffs':
         // 消融实验开关（本地 2026-11-26）：NOCLEANSE=<战法id,...> → 这些战法的清负面不生效（只留其它效果）
-        if (process.env.NOCLEANSE && process.env.NOCLEANSE.split(',').includes(skill.id)) break;
+        if (localFlag('NOCLEANSE') && localFlag('NOCLEANSE')!.split(',').includes(skill.id)) break;
         // 敏感性开关（本地 2026-11-26）：CLEANSE_ANY=1 → 主动战法的解负面也能移除指挥/被动来源
-        removeDebuffs(ctx, pool, process.env.CLEANSE_ANY === '1' ? SKILL_TYPE_PRIORITY.passive : SKILL_TYPE_PRIORITY[skill.type]);
+        removeDebuffs(ctx, pool, localFlag('CLEANSE_ANY') === '1' ? SKILL_TYPE_PRIORITY.passive : SKILL_TYPE_PRIORITY[skill.type]);
         break;
       case 'remove_by_source_skill_type': {
         // 辞后定朝：移除目标身上由指定来源战法类型施加的状态（有害 + 有益都移除）
         // 垒实迎击：debuffsOnly = true 时只移除**有害**状态（主动/追击带来的负面效果）
         // 敏感性开关（本地 2026-11-26）：LEISHI_ANY=1 → 垒实迎击移除任何来源的负面
-        const fromTypes = process.env.LEISHI_ANY === '1' && out.debuffsOnly ? (['active', 'pursuit', 'command', 'passive'] as SkillType[]) : out.skillTypes;
+        const fromTypes = localFlag('LEISHI_ANY') === '1' && out.debuffsOnly ? (['active', 'pursuit', 'command', 'passive'] as SkillType[]) : out.skillTypes;
         const isTarget = (s: Status) =>
           fromTypes.includes(s.sourceSkillType) &&
           !('undispellable' in s && s.undispellable) &&

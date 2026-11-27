@@ -1241,13 +1241,13 @@
             "sishuiguan"
           ],
           "freePoints": {
-            "attack": 60,
+            "attack": 70,
             "defense": 0,
             "strategy": 0,
             "speed": 0
           },
           "redness": 2,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "长枪兵",
           "secondaryTraits": [
             "列阵",
@@ -1270,11 +1270,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 80,
             "speed": 0
           },
           "redness": 3,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
             "扰后",
@@ -1297,11 +1297,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 80,
             "speed": 0
           },
           "redness": 3,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "禁卫",
           "secondaryTraits": [
             "守备",
@@ -1329,13 +1329,13 @@
             "sishuiguan"
           ],
           "freePoints": {
-            "attack": 60,
+            "attack": 70,
             "defense": 0,
             "strategy": 0,
             "speed": 0
           },
           "redness": 2,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "长枪兵",
           "secondaryTraits": [
             "列阵",
@@ -1358,11 +1358,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 80,
             "speed": 0
           },
           "redness": 3,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
             "扰后",
@@ -1385,11 +1385,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 80,
             "speed": 0
           },
           "redness": 3,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "禁卫",
           "secondaryTraits": [
             "守备",
@@ -1419,11 +1419,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 60,
+            "strategy": 70,
             "speed": 0
           },
           "redness": 2,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
             "挫锐",
@@ -1446,11 +1446,11 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 60,
+            "strategy": 70,
             "speed": 0
           },
           "redness": 2,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "白衣死士",
           "secondaryTraits": [
             "守备",
@@ -1472,12 +1472,12 @@
           ],
           "freePoints": {
             "attack": 0,
-            "defense": 70,
+            "defense": 80,
             "strategy": 0,
             "speed": 0
           },
           "redness": 3,
-          "level": 40,
+          "level": 50,
           "secondaryTroop": "长弓兵",
           "secondaryTraits": [
             "地利",

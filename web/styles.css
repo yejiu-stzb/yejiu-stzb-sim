@@ -4562,3 +4562,56 @@ header.app .season-pick select:focus-visible { outline: 2px solid var(--gold-bri
 .skill-pick-item.rec { border-color: color-mix(in srgb, var(--gold, #c99a3a) 70%, transparent); background: linear-gradient(180deg, rgba(201, 154, 58, .12), var(--panel-2)); }
 .trait-option.rec { border-color: var(--gold, #c99a3a); color: var(--gold-bright, #f0d48a); }
 .rec-star { font-style: normal; color: #f5c860; margin-right: 3px; }
+
+/* ── 野韭版 · 玩家登记 / 反馈 ── */
+.yj-gate-mask { z-index: 2000; }
+.yj-fb-mask { z-index: 1900; }
+.modal.yj-gate { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
+.yj-gate .m-head h3 { font-family: var(--font-kai, serif); letter-spacing: 3px; color: var(--gold-bright, #f0d48a); }
+.yj-gate-note {
+  font-size: 12.5px; line-height: 1.7; color: var(--color-text-muted, #c9bfa8);
+  margin: 0 0 12px; padding: 8px 10px; border-left: 3px solid var(--gold, #c99a3a);
+  background: linear-gradient(90deg, rgba(201, 154, 58, .14), transparent 80%);
+}
+.yj-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 12.5px; color: var(--ink, #eee); }
+.yj-field b { color: #e0614f; margin-left: 2px; }
+.yj-field input, .yj-field textarea {
+  font: inherit; font-size: 14px; padding: 8px 10px; color: var(--ink, #eee);
+  background: rgba(0, 0, 0, .35); border: 1px solid var(--line-strong, #5a4a30); border-radius: 2px;
+}
+.yj-field input:focus, .yj-field textarea:focus { outline: none; border-color: var(--gold-bright, #f0d48a); }
+.yj-err { min-height: 16px; font-size: 12px; color: #e0614f; margin-bottom: 6px; }
+.yj-gate .yj-submit { width: 100%; padding: 10px 0; font-size: 15px; letter-spacing: 4px; }
+.yj-verdict { display: flex; gap: 8px; margin-bottom: 10px; }
+.yj-verdict .yj-v { flex: 1; padding: 8px 0; opacity: .75; }
+.yj-verdict .yj-v.on { opacity: 1; box-shadow: 0 0 0 2px var(--gold-bright, #f0d48a) inset; }
+.yj-fb-btn {
+  position: fixed; right: 14px; bottom: 76px; z-index: 900;
+  width: 52px; height: 52px; border-radius: 50%; cursor: pointer;
+  font: inherit; font-size: 13px; font-family: var(--font-kai, serif); letter-spacing: 1px;
+  color: #2a1a05; background: radial-gradient(circle at 35% 30%, #f8e2a0, #c99a3a 70%, #8a6420);
+  border: 1px solid #6e4f17; box-shadow: 0 2px 10px rgba(0, 0, 0, .5), 0 0 8px rgba(245, 200, 100, .35);
+}
+.yj-fb-btn:hover { filter: brightness(1.08); }
+.yj-player-tag {
+  position: fixed; left: 10px; bottom: 76px; z-index: 900; cursor: pointer;
+  font: inherit; font-size: 11px; padding: 3px 8px; border-radius: 2px;
+  color: var(--gold-bright, #f0d48a); background: rgba(0, 0, 0, .55); border: 1px solid var(--line-strong, #5a4a30);
+}
+
+.yj-return-tip {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 950;
+  max-width: calc(100vw - 32px); padding: 9px 30px 9px 12px; font-size: 13px; line-height: 1.6;
+  color: var(--ink, #eee); background: rgba(20, 14, 6, .92);
+  border: 1px solid var(--gold, #c99a3a); box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+}
+.yj-return-tip button {
+  margin-left: 10px; font: inherit; font-size: 12px; padding: 2px 10px; cursor: pointer;
+  color: #2a1a05; background: linear-gradient(180deg, #f5d98b, #c99a3a); border: 1px solid #8a6420; border-radius: 2px;
+}
+.yj-return-tip i { position: absolute; right: 9px; top: 7px; font-style: normal; cursor: pointer; color: var(--text-weak, #999); }
+/* 手机窄屏：玩家标签会挡住武将池，隐藏（改名入口仍可在桌面端使用） */
+@media (max-width: 768px) {
+  .yj-player-tag { display: none; }
+  .yj-fb-btn { bottom: 96px; width: 46px; height: 46px; font-size: 12px; }
+}

@@ -74,6 +74,7 @@ import { SITE_VERSION } from './changelog';
 import { maybeAutoOpenAnnouncement, openAnnouncementPanel, syncAnnouncementBadge } from './announcement';
 import { maybeAutoOpenDisclaimer, openDisclaimerPanel } from './disclaimer';
 import { onBootExit, startBootSplash } from './splash';
+import { ensurePlayer, logBattle, mountCollectUi } from './collect';
 
 // 启动加载页：先播水墨动画，同时把武将画像拉进缓存（DOM/样式在 index.html 内联，
 // 这里只接管进度；画像进缓存后换将、详情、战报都不会再空一块）
@@ -604,6 +605,8 @@ function startBattle(): void {
       awakenedSkillIds: awakenedSkillIds.size > 0 ? [...awakenedSkillIds] : undefined,
     });
     recordBattle(report, my, enemy);
+    // 野韭版：记录双方配队与结果（collect_config.json 未配置 endpoint 时不发送）
+    logBattle(state.red, state.blue, report);
     showReport(report);
   } catch (e) {
     errBox.textContent = `模拟失败：${(e as Error).message}`;
@@ -961,6 +964,9 @@ export function initApp(root?: HTMLElement): void {
     syncAnnouncementBadge();
     // 声明：首次进入自动弹一次；公告弹窗正开着时让路（本次不弹也不记账，下次再弹）→ 不叠两个遮罩
     maybeAutoOpenDisclaimer();
+    // 野韭版：首次使用先登记游戏名（盖在声明之上），并挂上「反馈」按钮
+    ensurePlayer();
+    mountCollectUi();
   });
 }
 
