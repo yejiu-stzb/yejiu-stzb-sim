@@ -1,0 +1,1657 @@
+[
+  {
+    "name": "测敌02 狗刀",
+    "slots": [
+      {
+        "heroId": "h24",
+        "extraSkillIds": [
+          "heneishize",
+          "zhongmou_buxie"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "扰后"
+        ],
+        "treasure": {
+          "treasureId": 1051,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h807",
+        "extraSkillIds": [
+          "shenbing_tianjiang",
+          "jiuzhan_shumou"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "白衣死士",
+        "secondaryTraits": [
+          "勇毅",
+          "守备"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h23",
+        "extraSkillIds": [
+          "fanji_zhence",
+          "danqijiuzhu"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重骑兵",
+        "secondaryTraits": [
+          "出奇",
+          "难测"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "稳固",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流02 属性刀 汉荀彧沮授司马懿",
+    "slots": [
+      {
+        "heroId": "h794",
+        "extraSkillIds": [
+          "bugong",
+          "xitun_duoqi"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "文韬"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h771",
+        "extraSkillIds": [
+          "xiansheng_duoren",
+          "kuidi"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1045,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h807",
+        "extraSkillIds": [
+          "jiuzhan_shumou",
+          "fanji_zhence"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "白衣死士",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "测敌06 曹彰攻其骑",
+    "slots": [
+      {
+        "heroId": "h683",
+        "extraSkillIds": [
+          "yiji_dangqian",
+          "lingwu_kongxuan"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "扰后"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "英勇",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h452",
+        "extraSkillIds": [
+          "hunshui_moyu",
+          "bj_550008"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 90
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "象兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1012,
+          "affix": {
+            "name": "坚毅",
+            "value": 4
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106013",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h23",
+        "extraSkillIds": [
+          "fanji_zhence",
+          "gongqi_bubei"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重骑兵",
+        "secondaryTraits": [
+          "难测",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "稳固",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "测敌12 撸铁曹1木5操0",
+    "slots": [
+      {
+        "heroId": "h683",
+        "extraSkillIds": [
+          "yiji_dangqian",
+          "lingwu_kongxuan"
+        ],
+        "freePoints": {
+          "attack": 50,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 1,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "扰后"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "英勇",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h452",
+        "extraSkillIds": [
+          "hunshui_moyu",
+          "bj_550008"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 90
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "象兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1012,
+          "affix": {
+            "name": "坚毅",
+            "value": 4
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106013",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h23",
+        "extraSkillIds": [
+          "fanji_zhence",
+          "gongqi_bubei"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 40,
+          "speed": 0
+        },
+        "redness": 0,
+        "level": 40,
+        "secondaryTroop": "重骑兵",
+        "secondaryTraits": [
+          "难测",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "稳固",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "测敌13 曹彰张春华孙权",
+    "slots": [
+      {
+        "heroId": "h683",
+        "extraSkillIds": [
+          "lingwu_kongxuan",
+          "yiji_dangqian"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "扰后",
+          "挫锐"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "英勇",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h29",
+        "extraSkillIds": [
+          "shiji",
+          "dingzujiangdong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1027,
+          "affix": {
+            "name": "机敏",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "sunquan",
+        "extraSkillIds": [
+          "zhanbi_duanjin",
+          "jixian_yuanjin"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 90
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "散射"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "机敏",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106013",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "测敌04 甘宁流氓满红",
+    "slots": [
+      {
+        "heroId": "h34",
+        "extraSkillIds": [
+          "jifeng_ershi",
+          "sishuiguan"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长枪兵",
+        "secondaryTraits": [
+          "列阵",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "至策",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "jixian_yuanjin",
+          "sanjun_zhizhong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1027,
+          "affix": {
+            "name": "艮止",
+            "value": 20
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "sunquan",
+        "extraSkillIds": [
+          "hunshui_moyu",
+          "leishi_yingji"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "死士",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "机敏",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流07 流氓 甘宁司马炎战必无心孙权",
+    "slots": [
+      {
+        "heroId": "h34",
+        "extraSkillIds": [
+          "jifeng_ershi",
+          "sishuiguan"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长枪兵",
+        "secondaryTraits": [
+          "列阵",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "至策",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "zhanbi_duanjin",
+          "wuxin_lianzhan"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1027,
+          "affix": {
+            "name": "艮止",
+            "value": 20
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "sunquan",
+        "extraSkillIds": [
+          "hunshui_moyu",
+          "leishi_yingji"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "死士",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "机敏",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "测敌01 突击骑满配",
+    "slots": [
+      {
+        "heroId": "h498",
+        "extraSkillIds": [
+          "changbing_fangzhen",
+          "gongqi_bubei"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h27",
+        "extraSkillIds": [
+          "chengsheng_zhuiji",
+          "weizhen_xiaoyao"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1084,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h704",
+        "extraSkillIds": [
+          "shiwu_xudong",
+          "xiaoxiong"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1102,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流13 文鸯普攻 曹纯长兵疾击·张辽攻其威震·文鸯势无枭雄",
+    "slots": [
+      {
+        "heroId": "h498",
+        "extraSkillIds": [
+          "changbing_fangzhen",
+          "jiji_qihou"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h27",
+        "extraSkillIds": [
+          "gongqi_bubei",
+          "weizhen_xiaoyao"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1084,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h704",
+        "extraSkillIds": [
+          "shiwu_xudong",
+          "xiaoxiong"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "出奇"
+        ],
+        "treasure": {
+          "treasureId": 1102,
+          "affix": {
+            "name": "骁锐",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流14 黄盖法刀 吕蒙神赏·卫瓘反计河内·黄盖先驱势无",
+    "slots": [
+      {
+        "heroId": "lvmeng",
+        "extraSkillIds": [
+          "shenbing_tianjiang",
+          "dashang_sanjun"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "死士",
+        "secondaryTraits": [
+          "迂回",
+          "地利"
+        ],
+        "treasure": {
+          "treasureId": 1045,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "weiguan",
+        "extraSkillIds": [
+          "fanji_zhence",
+          "heneishize"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 60,
+          "speed": 30
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长枪兵",
+        "secondaryTraits": [
+          "利刃",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h783",
+        "extraSkillIds": [
+          "xianqu_tuji",
+          "shiwu_xudong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "死士",
+        "secondaryTraits": [
+          "齐射",
+          "直射"
+        ],
+        "treasure": {
+          "treasureId": 1102,
+          "affix": {
+            "name": "选锋",
+            "value": 20
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流15 张飞流氓 张飞胜兵击势·弓诸葛鼎足始计·孙权战必计险",
+    "slots": [
+      {
+        "heroId": "h22",
+        "extraSkillIds": [
+          "shengbing_qiuzhan",
+          "jishi"
+        ],
+        "freePoints": {
+          "attack": 90,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "疾行",
+          "扰后"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "英勇",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h496",
+        "extraSkillIds": [
+          "dingzujiangdong",
+          "shiji"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 0,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1129
+        },
+        "chenshou": {
+          "featureId": "cs_106009",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "sunquan",
+        "extraSkillIds": [
+          "zhanbi_duanjin",
+          "jixian_yuanjin"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 90
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "散射"
+        ],
+        "treasure": {
+          "treasureId": 1072,
+          "affix": {
+            "name": "机敏",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106013",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流10 袁术铁王八·刘备",
+    "slots": [
+      {
+        "heroId": "h790",
+        "extraSkillIds": [
+          "shengdi_yiqiang",
+          "hezong_lianheng"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h16",
+        "extraSkillIds": [
+          "biqi_fengmang",
+          "lianzhong_dingqi"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "仁心",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h769",
+        "extraSkillIds": [
+          "baizhan_wuqie",
+          "yuzhan_yuyong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "利刃",
+          "守备"
+        ],
+        "treasure": {
+          "treasureId": 1108,
+          "affix": {
+            "name": "戒备",
+            "value": 20
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流11 袁术铁王八·张机",
+    "slots": [
+      {
+        "heroId": "h790",
+        "extraSkillIds": [
+          "shengdi_yiqiang",
+          "hezong_lianheng"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h526",
+        "extraSkillIds": [
+          "wuxin_lianzhan",
+          "sanjun_zhizhong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "仁心",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h769",
+        "extraSkillIds": [
+          "baizhan_wuqie",
+          "yuzhan_yuyong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1108,
+          "affix": {
+            "name": "不屈",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "主流12 袁术铁王八·司马炎",
+    "slots": [
+      {
+        "heroId": "h790",
+        "extraSkillIds": [
+          "hezong_lianheng",
+          "shengdi_yiqiang"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "wuxin_lianzhan",
+          "sanjun_zhizhong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 90,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "重步兵",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h769",
+        "extraSkillIds": [
+          "yiyou_dailai",
+          "bingwu_changshi"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 90,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 5,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1108,
+          "affix": {
+            "name": "不屈",
+            "value": 6
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106011",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "示例 甘宁【疾风汜水】 刘秀【敛众始计】 司马炎【垒实正始】",
+    "slots": [
+      {
+        "heroId": "h34",
+        "extraSkillIds": [
+          "jifeng_ershi",
+          "sishuiguan"
+        ],
+        "freePoints": {
+          "attack": 60,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 2,
+        "level": 40,
+        "secondaryTroop": "长枪兵",
+        "secondaryTraits": [
+          "列阵",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "至策",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h841",
+        "extraSkillIds": [
+          "lianzhong_dingqi",
+          "shiji"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 70,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "扰后",
+          "挫锐"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "leishi_yingji",
+          "zhengshi_zhibian"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 70,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "示例 甘宁【疾风汜水】 刘秀【始计七擒】 司马炎【垒实正始】",
+    "slots": [
+      {
+        "heroId": "h34",
+        "extraSkillIds": [
+          "jifeng_ershi",
+          "sishuiguan"
+        ],
+        "freePoints": {
+          "attack": 60,
+          "defense": 0,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 2,
+        "level": 40,
+        "secondaryTroop": "长枪兵",
+        "secondaryTraits": [
+          "列阵",
+          "利刃"
+        ],
+        "treasure": {
+          "treasureId": 1003,
+          "affix": {
+            "name": "至策",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106004",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h841",
+        "extraSkillIds": [
+          "shiji",
+          "qiqin_qizong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 70,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "扰后",
+          "挫锐"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "leishi_yingji",
+          "zhengshi_zhibian"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 70,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 40,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
+  },
+  {
+    "name": "示例 荀彧【河内众谋】 司马懿【久战鼎足】 诸葛亮【战必七擒】",
+    "slots": [
+      {
+        "heroId": "h24",
+        "extraSkillIds": [
+          "heneishize",
+          "zhongmou_buxie"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 60,
+          "speed": 0
+        },
+        "redness": 2,
+        "level": 40,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "挫锐",
+          "扰后"
+        ],
+        "treasure": {
+          "treasureId": 1051,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        }
+      },
+      {
+        "heroId": "h807",
+        "extraSkillIds": [
+          "jiuzhan_shumou",
+          "dingzujiangdong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 60,
+          "speed": 0
+        },
+        "redness": 2,
+        "level": 40,
+        "secondaryTroop": "白衣死士",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "天资",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106003",
+          "value": 0,
+          "faction": "魏"
+        }
+      },
+      {
+        "heroId": "h496",
+        "extraSkillIds": [
+          "zhanbi_duanjin",
+          "qiqin_qizong"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 70,
+          "strategy": 0,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 40,
+        "secondaryTroop": "长弓兵",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1129
+        },
+        "chenshou": {
+          "featureId": "cs_106009",
+          "value": 7
+        }
+      }
+    ]
+  }
+]

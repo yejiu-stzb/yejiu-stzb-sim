@@ -217,7 +217,7 @@ describe('增减伤分类键（大类|小类）', () => {
     expect(hit!.modifiers!.caused.map((m) => m.skillId)).toEqual(['command_0', 'jinguo_zhanzhen']);
   });
 
-  it('减伤（damage_reduce）：全域 0.11 与攻击大类 0.2 在攻击维冲突取较高、谋略维保留全域值', () => {
+  it('减伤（damage_reduce）野韭口径：全域 0.11 在先、攻击大类 0.2 在后 → 交集维先施加者生效，后到整条失效', () => {
     const split = actGuanyinping(
       [],
       [
@@ -225,21 +225,13 @@ describe('增减伤分类键（大类|小类）', () => {
         { type: 'damage_reduce', rate: 0.2, duration: 999, damageType: 'physical' },
       ]
     );
-    const merged = actGuanyinping([], [{ type: 'damage_reduce', rate: 0.2, duration: 999, damageType: 'physical' }]);
-
-    // 「受到的所有伤害降低」= 攻击伤害降低 + 谋略伤害降低两条（用户 2026-11-24 口径）
-    // → 与攻击大类同维冲突、不再相加
     expect(split.ctx.events.filter((e) => e.type === 'status_conflict').length).toBe(1);
     const dims = split.e1.statuses
       .filter((s): s is Extract<Status, { type: 'damage_reduce' }> => s.type === 'damage_reduce')
       .map((s) => [s.damageType ?? 'all', s.rate]);
-    expect(dims).toEqual([
-      ['strategy', 0.11],
-      ['physical', 0.2],
-    ]);
-    // 本次是物理伤害 → 只吃攻击维 0.2（旧口径下是 0.11 + 0.2 = 0.31）
-    expect(split.dmg!.modifiers!.reduce.map((m) => m.rate)).toEqual([0.2]);
-    expect(split.dmg!.damage).toBe(merged.dmg!.damage);
+    expect(dims).toEqual([['all', 0.11]]);
+    // 本次是物理伤害 → 只吃先到的全域 0.11（上游口径是交集维取较高 0.2）
+    expect(split.dmg!.modifiers!.reduce.map((m) => m.rate)).toEqual([0.11]);
   });
 
   it('攻击/谋略大类互不干扰：攻击大类增伤不吃谋略伤害', () => {

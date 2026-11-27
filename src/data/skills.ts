@@ -1764,8 +1764,15 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 0.3,
     targetMode: 'all',
     targetSide: 'enemy',
-    tags: ['damage', 'siege'],
+    tags: ['damage', 'siege', 'rampage'],
     output: [
+      // 本地补丁 2026-11-27：官方「若有目标已处于围困状态，则使敌军单体陷入暴走状态，持续1回合」（此前未建模）。
+      // 判定放在本次施加围困之前（看「已处于」），目标 = 敌军单体随机（推定）。
+      {
+        kind: 'conditional',
+        require: { anyEnemyHasStatus: 'siege' },
+        outputs: [{ kind: 'inflict_status', targetSide: 'enemy', targetMode: 'group', groupCount: 1, status: { type: 'rampage', duration: 1 } }],
+      },
       { kind: 'strategy_damage', rate: 153, strategyScaled: true, growthRate: 1.85 },
       { kind: 'inflict_status', status: { type: 'siege', duration: 2 } },
     ],
@@ -2453,7 +2460,11 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       { kind: 'strategy_damage', rate: 143, strategyScaled: true, growthRate: 1.475, targetMode: 'random_single' },
     ],
   },
-  /** 敛众定气（A 主动）：移除我军全体的有害效果，立即恢复一定兵力（85%）。50% 几率免疫围困未建模 */
+  /**
+   * 敛众定气（A 主动）：移除我军全体的有害效果，立即恢复一定兵力（85%），并有 50% 几率使其免疫围困效果，持续 2 回合。
+   * 本地补丁 2026-11-26（用户指出：没有免疫围困，刘秀光武中兴「造成恢复效果时」的额外发动会被禁疗卡掉）：
+   * 补「50% 免疫围困 2 回合」= `control_immune{types:['siege']}`，段级 chance 0.5（整段一次判定，推定；官方未写逐目标）。
+   */
   lianzhong_dingqi: {
     id: 'lianzhong_dingqi',
     name: '敛众定气',
@@ -2467,6 +2478,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     output: [
       { kind: 'remove_debuffs' },
       { kind: 'heal', rate: 85, strategyScaled: true, growthRate: 0.75 },
+      { kind: 'inflict_status', chance: 0.5, status: { type: 'control_immune', types: ['siege'], duration: 2 } },
     ],
   },
   /** 筹策绝道（A 主动）：1 回合准备，对敌军群体发动一次策略攻击 250%，并使其谋略、速度属性下降 25，持续 2 回合 */
@@ -6060,6 +6072,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     tags: ['damage_boost'],
     output: [],
     allyDealStack: {
+      // 官方「每造成一次策略伤害后」才叠：初始 0 层（本地修复 2026-11-09）
+      initialLayers: 0,
       damageType: 'strategy',
       status: {
         type: 'damage_boost',
@@ -11292,6 +11306,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     output: [],
     allyDealStack: [
       {
+        // 官方「造成伤害时…有 70% 几率使其造成的该类型伤害下降」：初始 0 层（本地修复 2026-11-09）
+        initialLayers: 0,
         damageType: 'physical',
         rate: 0.7,
         status: {
@@ -11305,6 +11321,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
         },
       },
       {
+        initialLayers: 0,
         damageType: 'strategy',
         rate: 0.7,
         status: {

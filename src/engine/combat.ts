@@ -11,6 +11,7 @@ import { actUnit, triggerCommandSkills, triggerPassiveSkills, triggerDelayedOutp
 import { computeStats } from './stats';
 import { SKILL_REGISTRY } from '../data/skills';
 import { BAIJIA_SKILLS } from '../data/baijia';
+import { awakenSkill15 } from '../data/awakened15';
 import { applyBaijia } from './baijia';
 import { validateMutualExclusion } from '../data/hero-utils';
 import { computeTroopBonuses } from './troopBonus';
@@ -72,6 +73,11 @@ export function runBattle(config: BattleConfig): BattleReport {
     ...Object.entries(SKILL_REGISTRY),
     ...Object.entries(BAIJIA_SKILLS),
   ]);
+  // 典藏战法觉醒 15 级（本地补丁）：登记为觉醒的战法换成 15 级数值版本
+  for (const id of config.awakenedSkillIds ?? []) {
+    const sk = skills.get(id);
+    if (sk) skills.set(id, awakenSkill15(sk));
+  }
   // 陈寿预处理会改写阵营/统率；每场使用独立面板，不能污染输入或缓存中的配置。
   // 战报保留 teams 的原始装配，供复用时重新应用一次特性。
   const myGenerals = teams.myTeam.map((g) => applyBaijia({ ...g }));

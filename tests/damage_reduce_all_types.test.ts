@@ -1,4 +1,5 @@
 /**
+ * 野韭版：交集维冲突口径改为「先施加者生效」（用户 2026-11-26），其余断言沿用上游。
  * 减伤「受到的所有伤害降低」与限定伤害类型的冲突口径（用户 2026-11-24 报障）。
  *
  * 现场：于禁【当敌制决】是「受到的所有伤害降低 50%」（`damage_reduce` 不限定 `damageType`），
@@ -88,8 +89,8 @@ describe('「受到的所有伤害降低」与限定伤害类型的减伤冲突'
     inflictStatus(ctx, u, allReduce(0.5), 'command', 'dangdi_zhijue');
     inflictStatus(ctx, u, physReduce(0.5), 'command', 'yifudangguan');
 
-    // 两条实例：攻击维 + 策略维，各 0.5（不再是「全域 0.5 与攻击 0.5 相加 = 1.0」）
-    expect(u.statuses.filter((s) => s.type === 'damage_reduce')).toHaveLength(2);
+    // 野韭口径：全域在先 → 后到的攻击减伤整条失效，只剩全域一条（物理/策略各 0.5，不相加）
+    expect(u.statuses.filter((s) => s.type === 'damage_reduce')).toHaveLength(1);
     expect(reduceFor(u, PHYS)).toBeCloseTo(0.5, 10);
     expect(reduceFor(u, STRAT)).toBeCloseTo(0.5, 10);
     expect(ctx.events.some((e) => e.type === 'status_conflict' && 'statusType' in e && e.statusType === 'damage_reduce')).toBe(true);
@@ -105,15 +106,16 @@ describe('「受到的所有伤害降低」与限定伤害类型的减伤冲突'
     expect(reduceFor(u, STRAT)).toBeCloseTo(0.5, 10);
   });
 
-  it('交集维取较高，另一维保留全域原值（全域 50% + 受攻击 95% → 物理 95% / 策略 50%）', () => {
+  it('野韭口径：交集维先施加者生效（与数值无关），另一维照常生效', () => {
+    // 先全域 50%、后受攻击 95% → 物理仍是先到的 50%（上游口径为取较高 95%），策略 50%
     const ctx = makeCtx();
     const u = makeUnit('mix');
     inflictStatus(ctx, u, allReduce(0.5), 'command', 'dangdi_zhijue');
     inflictStatus(ctx, u, physReduce(0.95), 'command', 'yifudangguan');
-    expect(reduceFor(u, PHYS)).toBeCloseTo(0.95, 10);
+    expect(reduceFor(u, PHYS)).toBeCloseTo(0.5, 10);
     expect(reduceFor(u, STRAT)).toBeCloseTo(0.5, 10);
 
-    // 反向：先高值限定、后全域 50% —— 物理仍 95%，策略 50%
+    // 反向：先高值限定、后全域 50% —— 物理保留先到的 95%，全域只在策略维生效 50%
     const ctx2 = makeCtx();
     const u2 = makeUnit('mix2');
     inflictStatus(ctx2, u2, physReduce(0.95), 'command', 'yifudangguan');

@@ -562,6 +562,10 @@ export function outputConditionMatches(
     if (cond.casterTreasureKinds && cond.casterTreasureKinds.length > 0) {
       if (!cond.casterTreasureKinds.includes(casterTreasureKind(caster))) return false;
     }
+    if (cond.anyEnemyHasStatus) {
+      const foes = caster.side === 'my' ? ctx.enemyTeam : ctx.myTeam;
+      if (!foes.some((u) => u.alive && u.statuses.some((s) => s.type === cond.anyEnemyHasStatus))) return false;
+    }
     return true;
   };
   return check(require) && (unless ? !check(unless) : true);
@@ -3770,7 +3774,8 @@ function inflictStatusCore(
   }
 
   // 免疫控制（宝物「坚毅」：前 N 回合免疫混乱及暴走）：`types` 内的控制整段拦截
-  if (CONTROL_STATUS_TYPES.includes(type)) {
+  // 本地补丁 2026-11-26：围困也走同一入口（敛众定气「免疫围困」= control_immune{types:['siege']}）
+  if (CONTROL_STATUS_TYPES.includes(type) || type === 'siege') {
     const immune = target.statuses.find(
       (s): s is Extract<Status, { type: 'control_immune' }> =>
         s.type === 'control_immune' && s.types.includes(type),
@@ -4199,6 +4204,23 @@ function inflictStatusCore(
     return;
   }
 
+  if (
+    sameType &&
+    type === 'damage_reduce' &&
+    statusValue(sameType) > 0 &&
+    statusValue(create) > 0 &&
+    ((sameType as { damageType?: string }).damageType === undefined) === ((create as { damageType?: string }).damageType === undefined)
+  ) {
+    // 本地补丁 2026-11-26：同类减伤（同战法类型、不同战法、同分类键）先施加者生效、后施加者失效，与数值无关
+    ctx.events.push({
+      type: 'status_conflict',
+      unitId: target.general.id,
+      statusType: type,
+      sourceSkillType,
+      detail: '减伤冲突（已有同类战法施加的减伤），先施加者生效，未生效',
+    });
+    return;
+  }
   if (sameType) {
     // ── 减伤「全域 ↔ 限定伤害类型」冲突：按**伤害类型维拆分**，不整条替换 ──
     // 用户 2026-11-24 口径（现场：于禁【当敌制决】「受到的所有伤害降低 50%」+【一夫当关】
@@ -4213,25 +4235,28 @@ function inflictStatusCore(
     ) {
       const limitedDim = (sameType.damageType ?? create.damageType)!;
       const otherDim = limitedDim === 'physical' ? 'strategy' : 'physical';
-      const allRate = sameType.damageType === undefined ? sameType.rate : create.rate;
-      const limitedRate = sameType.damageType === undefined ? create.rate : sameType.rate;
-      const kept = Math.max(allRate, limitedRate);
+      // 野韭版口径（用户 2026-11-26）：同类减伤不叠加，**交集维先施加者生效、后施加者失效，与数值无关**；
+      // 上游（2026-11-24）是交集维「取较高」。拆维思路保留：非交集维照常生效。
       if (sameType.damageType === undefined) {
-        // 既有 = 全域条：降为「另一维」保留其原值，交集维交给本次施加的限定条
-        sameType.damageType = otherDim;
-        pushStatus(ctx, target, { ...create, damageType: limitedDim, rate: kept }, sourceSkillType, sourceSkillId, casterId);
+        // 既有 = 全域：后到的限定条只有交集维 → 整条失效，既有全域原样保留
+        ctx.events.push({
+          type: 'status_conflict',
+          unitId: target.general.id,
+          statusType: 'damage_reduce',
+          sourceSkillType,
+          detail: `减伤冲突（已有同类战法施加的减伤，${damageKindText(limitedDim)}维先施加者生效），未生效`,
+        });
       } else {
-        // 既有 = 限定条：交集维取较高，另补一条全域的「另一维」
-        sameType.rate = kept;
-        pushStatus(ctx, target, { ...create, damageType: otherDim, rate: allRate }, sourceSkillType, sourceSkillId, casterId);
+        // 既有 = 限定条：交集维保留既有；后到的全域只在「另一维」生效
+        pushStatus(ctx, target, { ...create, damageType: otherDim }, sourceSkillType, sourceSkillId, casterId);
+        ctx.events.push({
+          type: 'status_conflict',
+          unitId: target.general.id,
+          statusType: 'damage_reduce',
+          sourceSkillType,
+          detail: `减伤冲突（${damageKindText(limitedDim)}维先施加者生效，${damageKindText(otherDim)}维生效）`,
+        });
       }
-      ctx.events.push({
-        type: 'status_conflict',
-        unitId: target.general.id,
-        statusType: 'damage_reduce',
-        sourceSkillType,
-        detail: `减伤冲突（「受到的所有伤害降低」按攻击/策略两维拆分，${damageKindText(limitedDim)}维取较高 ${Math.round(kept * 100)}%）`,
-      });
       return;
     }
 
@@ -6065,11 +6090,23 @@ export function isBeneficialStatus(s: Status): boolean {
   }
 }
 
-/** 移除所有有害状态（孙权九锡黄龙） */
-export function removeDebuffs(ctx: CombatContext, targets: UnitState[]): void {
-  // 带 `undispellable`（威震逍遥「以上效果无法被移除」）的状态跳过，其余有害状态全清
+/**
+ * 移除有害状态（孙权九锡黄龙 / 张恭西陲立功·靖边 等）：
+ * ① 带 `undispellable`（威震逍遥「以上效果无法被移除」）的状态跳过；
+ * ② 来源优先级过滤（官方「低阶不能影响高阶」：被动 > 指挥 > 主动 = 追击）——施法战法只能移除
+ *    「来源战法类型优先级 ≤ 自身」的有害状态。例：九锡黄龙（主动）移除不了明其虚实（指挥）的犹豫、
+ *    白衣渡江（指挥）的状态；不动如山（被动）可以。缺省 selfPrio = 被动（兼容旧调用：不过滤）。
+ *    洞察走另一条路径，不受此限制。
+ */
+export function removeDebuffs(
+  ctx: CombatContext,
+  targets: UnitState[],
+  selfPrio: number = SKILL_TYPE_PRIORITY.passive
+): void {
   const isRemovable = (s: Status) =>
-    DEBUFF_TYPES.includes(s.type as StatusType) && !('undispellable' in s && s.undispellable);
+    DEBUFF_TYPES.includes(s.type as StatusType) &&
+    !('undispellable' in s && s.undispellable) &&
+    (SKILL_TYPE_PRIORITY[(s as { sourceSkillType?: SkillType }).sourceSkillType as SkillType] ?? 0) <= selfPrio;
   for (const t of targets) {
     if (!t.alive) continue;
     const before = t.statuses.filter(isRemovable);
@@ -9150,6 +9187,11 @@ function executeSkillOutputs(
         // 始计「敌方兵力最多单体」：按**当前兵力**比较，无视距离
         const alive = enemies.filter((u) => u.alive);
         pool = alive.length ? [alive.reduce((best, u) => (u.troops > best.troops ? u : best))] : [];
+        // 敏感性开关（本地 2026-11-26）：SHIJI_TIE=random → 兵力并列最高时随机取一人（默认取阵位靠前者=大营）
+        if (process.env.SHIJI_TIE === 'random' && pool.length) {
+          const top = alive.filter((u) => u.troops === pool[0].troops);
+          if (top.length > 1) pool = [top[ctx.rng.int(top.length)]];
+        }
       } else if (pick === 'lowest_troops_ally') {
         // 磐阵善守「我军兵力最低的武将」：按**当前兵力**比较，含施法者自身（heal 同款口径）
         const alive = allies.filter((u) => u.alive);
@@ -10142,12 +10184,16 @@ function executeSkillOutputs(
         break;
       }
       case 'remove_debuffs':
-        removeDebuffs(ctx, pool);
+        // 消融实验开关（本地 2026-11-26）：NOCLEANSE=<战法id,...> → 这些战法的清负面不生效（只留其它效果）
+        if (process.env.NOCLEANSE && process.env.NOCLEANSE.split(',').includes(skill.id)) break;
+        // 敏感性开关（本地 2026-11-26）：CLEANSE_ANY=1 → 主动战法的解负面也能移除指挥/被动来源
+        removeDebuffs(ctx, pool, process.env.CLEANSE_ANY === '1' ? SKILL_TYPE_PRIORITY.passive : SKILL_TYPE_PRIORITY[skill.type]);
         break;
       case 'remove_by_source_skill_type': {
         // 辞后定朝：移除目标身上由指定来源战法类型施加的状态（有害 + 有益都移除）
         // 垒实迎击：debuffsOnly = true 时只移除**有害**状态（主动/追击带来的负面效果）
-        const fromTypes = out.skillTypes;
+        // 敏感性开关（本地 2026-11-26）：LEISHI_ANY=1 → 垒实迎击移除任何来源的负面
+        const fromTypes = process.env.LEISHI_ANY === '1' && out.debuffsOnly ? (['active', 'pursuit', 'command', 'passive'] as SkillType[]) : out.skillTypes;
         const isTarget = (s: Status) =>
           fromTypes.includes(s.sourceSkillType) &&
           !('undispellable' in s && s.undispellable) &&

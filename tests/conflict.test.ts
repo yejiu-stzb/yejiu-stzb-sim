@@ -108,16 +108,16 @@ describe('效果冲突规则', () => {
     expect(u.statuses.filter((s) => s.type === 'cowardice').length).toBe(2);
   });
 
-  it('同类型不同战法的增益：数值替换取较高，不叠加', () => {
+  it('同类型不同战法的减伤：先施加者生效，与数值无关（本地口径 2026-11-26）', () => {
     const ctx = makeCtx();
     const u = makeUnit('d');
     // 共饮避世（指挥）减伤 28%
     inflictStatus(ctx, u, reduce28, 'command', 'gongyin_bishi');
-    // 避其锋芒（指挥）减伤 30% → 数值更高，替换
+    // 避其锋芒（指挥）减伤 30% → 后到失效
     inflictStatus(ctx, u, reduce30, 'command', 'biqi_fengmang');
     expect(countConflict(ctx, 'damage_reduce')).toBe(1);
-    expect(getStatus(u, 'damage_reduce')!.rate).toBe(0.3);
-    // 反向：低值再施加不替换高值
+    expect(getStatus(u, 'damage_reduce')!.rate).toBe(0.28);
+    // 反向：先到的 30% 保留
     const ctx2 = makeCtx();
     const u2 = makeUnit('e');
     inflictStatus(ctx2, u2, reduce30, 'command', 'biqi_fengmang');

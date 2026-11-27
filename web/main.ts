@@ -747,6 +747,7 @@ function renderBattleView(report: BattleReport, mode: 'summary' | 'stats' | 'det
       runs: WIN_RATE_RUNS,
       baseSeed: report.seed,
       maxRounds: report.maxRounds,
+      awakenedSkillIds: awakenedSkillIds.size > 0 ? [...awakenedSkillIds] : undefined,
     });
   dock.appendChild(winRate);
 

@@ -96,7 +96,7 @@ describe('宝物 / 陈寿特性减伤不参与冲突判定（双向）', () => {
     expect(sumReduce(ctx, unit)).toBeCloseTo(0.15, 10);
   });
 
-  it('回归：两条普通被动战法减伤仍然「同类型不同战法 → 数值取较高」', () => {
+  it('回归：两条普通被动战法减伤「同类型不同战法 → 先施加者生效」（本地口径 2026-11-26）', () => {
     const ctx = makeCtx();
     const unit = makeUnit('u');
     ctx.myTeam = [unit];
@@ -107,7 +107,7 @@ describe('宝物 / 陈寿特性减伤不参与冲突判定（双向）', () => {
     const conflicts = ctx.events.filter((e) => e.type === 'status_conflict');
     expect(conflicts).toHaveLength(1);
     expect(reduceCount(unit)).toBe(1);
-    expect(sumReduce(ctx, unit)).toBeCloseTo(0.18, 10);
+    expect(sumReduce(ctx, unit)).toBeCloseTo(0.11, 10);
   });
 
   it('同仇敌忾同源重复施加仍然累加层数（stack:true 走同源，不受本次改动影响）', () => {

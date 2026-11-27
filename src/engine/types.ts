@@ -152,6 +152,8 @@ export interface OutputCondition {
    * 未佩戴宝物视为 `'其他'`，故「其余宝物或未授予」分支写 `['扇', '其他']`。
    */
   casterTreasureKinds?: TreasureType[];
+  /** 本地补丁 2026-11-27：敌军（相对施法者）存活单位中**至少一人**带该状态才满足（驱虎吞狼「若有目标已处于围困状态」） */
+  anyEnemyHasStatus?: StatusType;
 }
 
 /** 战法单个效果 */

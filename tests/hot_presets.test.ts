@@ -460,7 +460,8 @@ describe('热门预设 · 2026-10-21 识图录入十二条', () => {
 
   it('十三条都进内置层，且不占用用户预设编号', () => {
     const hot = loadHotPresets();
-    expect(hot.length).toBe(17);
+    // 野韭版在最前面加了 hot-yj-* 一组（2026-11 主流对手池 + 示例阵容），原有 17 条不变
+    expect(hot.filter((p) => !p.id.startsWith('hot-yj-')).length).toBe(17);
     for (const id of [
       'hot-hanxunyu-jushou-simayi',
       'hot-ganning-simayan-sunquan',

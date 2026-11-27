@@ -94,6 +94,8 @@ export interface WinRateOptions {
   onProgress?: (done: number, total: number) => void;
   /** 异步版：每 N 场 `await` 一次（让出主线程） */
   yieldEvery?: number;
+  /** 觉醒（15 级）的战法 id（本地补丁） */
+  awakenedSkillIds?: string[];
 }
 
 interface Tally {
@@ -191,7 +193,9 @@ export function playOne(
   enemyTeam: General[],
   seed: number,
   maxRounds: number,
-  swap: boolean
+  swap: boolean,
+  /** 觉醒（15 级）的战法 id；双方共用（本地补丁：原先统计胜率不传觉醒） */
+  awakenedSkillIds?: string[]
 ): PlayedBattle {
   const left = swap ? enemyTeam : myTeam;
   const right = swap ? myTeam : enemyTeam;
@@ -200,6 +204,7 @@ export function playOne(
     enemyTeam: cloneTeam(right),
     seed,
     maxRounds,
+    awakenedSkillIds,
   });
   const leftTroops = report.finalMyTroops.reduce((a, b) => a + b, 0);
   const rightTroops = report.finalEnemyTroops.reduce((a, b) => a + b, 0);
@@ -337,7 +342,7 @@ export function simulateWinRate(myTeam: General[], enemyTeam: General[], opts: W
   const t = emptyTally();
   const t0 = Date.now();
   for (let i = 0; i < runs; i += 1) {
-    absorbPlay(t, playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1));
+    absorbPlay(t, playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1, opts.awakenedSkillIds));
     opts.onProgress?.(i + 1, runs);
   }
   return finalize(t, baseSeed, Date.now() - t0);
@@ -368,7 +373,7 @@ export function simulateWinRateSample(myTeam: General[], enemyTeam: General[], o
   let controlSum = 0;
   const t0 = Date.now();
   for (let i = 0; i < runs; i += 1) {
-    const played = playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1);
+    const played = playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1, opts.awakenedSkillIds);
     absorbPlay(t, played);
     damageSum += played.myDamage;
     first3Sum += played.first3;
@@ -394,7 +399,7 @@ export async function simulateWinRateAsync(
   const t = emptyTally();
   const t0 = Date.now();
   for (let i = 0; i < runs; i += 1) {
-    absorbPlay(t, playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1));
+    absorbPlay(t, playOne(myTeam, enemyTeam, baseSeed + Math.floor(i / 2), maxRounds, swapSides && i % 2 === 1, opts.awakenedSkillIds));
     if ((i + 1) % every === 0) {
       opts.onProgress?.(i + 1, runs);
       await new Promise((res) => setTimeout(res, 0));
@@ -540,6 +545,7 @@ export function openWinRatePanel(opts: WinRatePanelOptions): HTMLElement {
     baseSeed,
     maxRounds,
     yieldEvery: opts.yieldEvery,
+    awakenedSkillIds: opts.awakenedSkillIds,
     onProgress: (done, total) => {
       bar.style.width = `${((done / total) * 100).toFixed(1)}%`;
       status.textContent = `模拟中 ${done} / ${total}…`;
