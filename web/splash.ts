@@ -12,8 +12,15 @@ import { PORTRAITS, avatarSrc, portraitSrc } from './heroes';
 
 /** 缓存命中时也别让加载页一闪就没（否则比直接进还愣） */
 const MIN_SHOW_MS = 900;
-/** 慢网兜底：到点就放行，剩下的图在后台继续拉，不拦着用户进站 */
-const HARD_TIMEOUT_MS = 20000;
+/**
+ * 慢网兜底：到点就放行。
+ * 野韭版（2026-11-27，国内玩家反馈打开很慢）：原版 20 秒、且要把全部 333 张画像 + 小头像拉完；
+ * GitHub Pages 在国内本来就慢，这一步能卡住十几秒。改成最多等 2.5 秒，且只预载首屏那一小批
+ * （见 FIRST_SCREEN）。其余画像靠 `<img loading="lazy">` 滚到才拉，不再后台整批下载抢带宽。
+ */
+const HARD_TIMEOUT_MS = 2500;
+/** 只预载清单前 N 张（首屏武将池可见的数量级）；0 = 不预载 */
+const FIRST_SCREEN = 24;
 /** 并发数：HTTP/1.1 下每域 6 条连接，再多只是排队 */
 const CONCURRENCY = 6;
 
@@ -143,7 +150,7 @@ export function startBootSplash(): void {
     if (countEl) countEl.textContent = total ? `${done} / ${total}` : '';
   };
 
-  const urls = collectPreloadUrls();
+  const urls = collectPreloadUrls().slice(0, FIRST_SCREEN);
   paint(0, urls.length);
 
   let closed = false;
