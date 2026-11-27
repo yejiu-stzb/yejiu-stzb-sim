@@ -6410,6 +6410,7 @@ function traitCtx(
     targetHasStatus: has,
     targetHasActed: target.hasActedThisRound === true,
     targetTroops: target.troops,
+    targetIsHighestTroops: isHighestTroopsOnSide(ctx, target),
     round: ctx?.currentRound ?? 1,
     targetPosition: target.general.position,
     distance: distanceBetween(ctx as CombatContext, source, target),
@@ -6424,6 +6425,14 @@ function traitCtx(
     isActiveSkill: hit?.skillType === 'active',
     lightCavalryAttackLeft: lightCavalryAttackLeft(source, ctx, hit),
   };
+}
+
+/** 挫锐判定：受击者是否为己方存活武将中兵力最高（并列也算）；拿不到队伍信息时按 true */
+function isHighestTroopsOnSide(ctx: CombatContext | undefined, target: UnitState): boolean {
+  const team = ctx ? (target.side === 'my' ? ctx.myTeam : ctx.enemyTeam) : undefined;
+  if (!team || team.length === 0) return true;
+  const max = Math.max(...team.filter((u) => u.alive).map((u) => u.troops));
+  return target.troops >= max;
 }
 
 function traitMods(

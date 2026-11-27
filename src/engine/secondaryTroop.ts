@@ -504,6 +504,11 @@ export interface TraitCombatContext {
   targetHasStatus: (type: 'confusion' | 'rampage' | 'cowardice' | 'hesitation') => boolean;
   /** 受击者的当前兵力（扰后/挫锐取「兵力最高」用） */
   targetTroops: number;
+  /**
+   * 受击者是否为其所在阵营存活武将中兵力最高者（挫锐 / 原名「克敌」的触发条件）。
+   * 缺省（undefined）按 true 处理，兼容只构造部分字段的旧单测。
+   */
+  targetIsHighestTroops?: boolean;
   /** 当前回合（1 起） */
   round: number;
   /** 受击者站位（扰后） */
@@ -566,7 +571,9 @@ export function traitCombatModifiers(x: TraitCombatContext): TraitModifiers {
     if (base > 0) caused += base - 0.02 * Math.max(0, x.distance - 1);
   }
   if (at.includes('扰后') && (x.targetPosition === '中军' || x.targetPosition === '大营')) takeBoost += 0.1;
-  if (at.includes('挫锐')) takeBoost += 0.18;
+  // 挫锐（原名克敌，官方 2021-08-04）：「造成伤害时，若目标是兵力最高的敌军单体则其受到的所有伤害提高」
+  // 2026-11-27 修正：之前不论目标都加 18%（用户战报校准时发现）
+  if (at.includes('挫锐') && x.targetIsHighestTroops !== false) takeBoost += 0.18;
   if (at.includes('散射')) takeBoost += 0; // 分兵（首攻溅射）主流程单独处理
 
   // ── 施法者二级兵种（包内特性表的造成侧）──
