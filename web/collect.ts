@@ -141,7 +141,7 @@ export function currentPlayer(): PlayerInfo | null {
 }
 
 /** 发送一条记录（endpoint 为空 / 无 fetch 时直接跳过） */
-export function send(type: 'user' | 'battle' | 'feedback', data: Record<string, unknown>): void {
+export function send(type: 'user' | 'battle' | 'feedback' | 'challenge', data: Record<string, unknown>): void {
   const url = collectEndpoint();
   if (!url || typeof fetch === 'undefined') return;
   const p = currentPlayer();
@@ -200,7 +200,7 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
-const NOTICE = '为了统计各配队的实战强度、改进模拟器，使用前请填写游戏名。我们会记录：游戏名、区服（选填）、你在本站的配队与模拟结果、你主动提交的反馈；仅用于汇总统计，不会公开。';
+const NOTICE = '为了统计各配队的实战强度、改进模拟器，使用前请填写游戏名。我们会记录：游戏名、区服（选填）、你在本站的配队与模拟结果、你主动提交的反馈；仅用于汇总统计。「一键挑战」的成绩会以游戏名和阵容显示在胜率排行榜上，其余记录不公开。';
 
 /**
  * 首次进入：没有登记过游戏名就弹出登记框（不能关闭，填了才能用）。

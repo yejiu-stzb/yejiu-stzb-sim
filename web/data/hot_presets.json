@@ -1241,12 +1241,12 @@
             "sishuiguan"
           ],
           "freePoints": {
-            "attack": 70,
+            "attack": 100,
             "defense": 0,
             "strategy": 0,
             "speed": 0
           },
-          "redness": 2,
+          "redness": 5,
           "level": 50,
           "secondaryTroop": "长枪兵",
           "secondaryTraits": [
@@ -1329,12 +1329,12 @@
             "sishuiguan"
           ],
           "freePoints": {
-            "attack": 70,
+            "attack": 100,
             "defense": 0,
             "strategy": 0,
             "speed": 0
           },
-          "redness": 2,
+          "redness": 5,
           "level": 50,
           "secondaryTroop": "长枪兵",
           "secondaryTraits": [

@@ -75,6 +75,7 @@ import { maybeAutoOpenAnnouncement, openAnnouncementPanel, syncAnnouncementBadge
 import { maybeAutoOpenDisclaimer, openDisclaimerPanel } from './disclaimer';
 import { onBootExit, startBootSplash } from './splash';
 import { ensurePlayer, logBattle, mountCollectUi } from './collect';
+import { openChallengePanel } from './challenge';
 
 // 启动加载页：先播水墨动画，同时把武将画像拉进缓存（DOM/样式在 index.html 内联，
 // 这里只接管进度；画像进缓存后换将、详情、战报都不会再空一块）
@@ -882,6 +883,8 @@ export function initApp(root?: HTMLElement): void {
     <button type="button" class="foot-link" id="disclaimer-btn" title="声明：本项目为非官方作品，《率土之滨》的名称 / 立绘 / 战法文案 / 数值版权归网易所有，本项目不做任何商业使用">声明</button>
     <button type="button" class="build-tag" id="build-tag" title="主站版本（与公告同源）：点这里看更新公告。安卓打包号 versionName 见 android/app/build.gradle，两者不是同一个号">${BUILD_TAG}</button>
     <span class="spacer"></span>
+    <button id="yj-ch-hot" class="btn ghost yj-ch-btn" title="红队一键对打 2026-11 主流 14 队，给加权胜率与排行">挑战热门</button>
+    <button id="yj-ch-yejiu" class="btn ghost yj-ch-btn yj-ch-boss" title="红队挑战作者「野韭」的实战阵容（50 级）">挑战野韭</button>
     <button id="deduce" class="btn ghost deduce" title="用战演录播片逐镜推演这一局：左右立绘对垒、中间演招、头像上浮恢复与状态">推演模拟</button>
     <button id="start" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16"/><path d="M6 5c3.5-1.2 7 .8 11 0v7c-4 .8-7.5-1.2-11 0"/></svg>开始模拟</button>
   `;
@@ -897,6 +900,9 @@ export function initApp(root?: HTMLElement): void {
   });
   (controlBar.querySelector('#start') as HTMLButtonElement).addEventListener('click', startBattle);
   (controlBar.querySelector('#deduce') as HTMLButtonElement).addEventListener('click', startPlayback);
+  // 野韭版：一键挑战（红队 = 我方当前配置）
+  (controlBar.querySelector('#yj-ch-hot') as HTMLButtonElement).addEventListener('click', () => openChallengePanel('hot', collectTeam('red'), state.red));
+  (controlBar.querySelector('#yj-ch-yejiu') as HTMLButtonElement).addEventListener('click', () => openChallengePanel('yejiu', collectTeam('red'), state.red));
 
   header.querySelector('[data-nav="history"]')!.addEventListener('click', () => {
     openHistoryPanel(history, () => saveHistory(), reuseTeamFromReport);

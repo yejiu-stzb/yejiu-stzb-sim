@@ -4323,6 +4323,12 @@ function inflictStatusCore(
       pushStatus(ctx, target, create, sourceSkillType, sourceSkillId, casterId);
       return;
     }
+    // 敏感性开关（本地 2026-11-27，用户：「有些是取较高，有些是战法冲突、新的不会生效」）：
+    // DEBUFF_FIRST=1 → 同类型「造成伤害降低」（负的 damage_boost，如 始计 vs 无心恋战）改为先施加者生效
+    if (localFlag('DEBUFF_FIRST') === '1' && isBoost && incomingVal < 0 && curVal < 0) {
+      ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: sameType.type, sourceSkillType, detail: '降伤冲突（先施加者生效），未生效' });
+      return;
+    }
     // 增益（或同号属性类）：数值替换取较高，持续取较长
     if (incomingVal > curVal) {
       if (sameType.type === 'attack_buff' || sameType.type === 'defense_buff' || sameType.type === 'strategy_buff' || sameType.type === 'speed_buff' || sameType.type === 'damage_reduce' || sameType.type === 'damage_boost' || sameType.type === 'heal_boost' || sameType.type === 'trigger_boost' || sameType.type === 'morale_boost' || sameType.type === 'ignore_def') {

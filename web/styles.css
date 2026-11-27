@@ -4615,3 +4615,30 @@ header.app .season-pick select:focus-visible { outline: 2px solid var(--gold-bri
   .yj-player-tag { display: none; }
   .yj-fb-btn { bottom: 96px; width: 46px; height: 46px; font-size: 12px; }
 }
+
+/* ── 野韭版 · 一键挑战 / 排行榜 ── */
+.yj-ch-btn { white-space: nowrap; }
+.yj-ch-boss { color: #f5d98b; border-color: #c99a3a; text-shadow: 0 0 6px rgba(245, 200, 100, .35); }
+.yj-ch-mask, .yj-lb-mask { z-index: 1800; }
+.modal.yj-ch { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow: auto; }
+.yj-ch .m-head h3 { font-family: var(--font-kai, serif); letter-spacing: 2px; color: var(--gold-bright, #f0d48a); }
+.yj-ch-prog { height: 6px; background: rgba(0, 0, 0, .4); border: 1px solid var(--line-strong, #5a4a30); margin: 4px 0 6px; }
+.yj-ch-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #8a6420, #f5d98b); transition: width .2s; }
+.yj-ch-status { font-size: 12.5px; color: var(--color-text-muted, #c9bfa8); margin-bottom: 8px; }
+.yj-ch-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.yj-ch-table th, .yj-ch-table td { padding: 5px 6px; border-bottom: 1px solid rgba(201, 154, 58, .18); text-align: left; }
+.yj-ch-table th { color: var(--gold, #c99a3a); font-weight: 600; font-size: 12px; }
+.yj-ch-table td b { font-size: 14px; color: var(--ink, #eee); }
+.yj-ch-table td span { color: var(--text-weak, #999); margin-left: 2px; font-size: 11px; }
+.yj-ch-table td.good b { color: #7fd17f; }
+.yj-ch-table td.bad b { color: #e0614f; }
+.yj-ch-total td { background: linear-gradient(90deg, rgba(201, 154, 58, .2), transparent); font-weight: 600; }
+.yj-ch-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.yj-lb-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.yj-lb-tabs .tagf { cursor: pointer; }
+.yj-lb-lineup { font-size: 11.5px; color: var(--color-text-muted, #c9bfa8); max-width: 300px; }
+.yj-lb-me td { background: rgba(245, 217, 139, .12); }
+@media (max-width: 768px) {
+  .yj-ch-btn { padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .yj-lb-lineup { max-width: 150px; }
+}

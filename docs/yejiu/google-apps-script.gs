@@ -35,6 +35,13 @@ var SHEETS = {
       return [now(), d.name, d.server, d.red, d.blue, d.result, d.rounds, d.redTroops, d.blueTroops, d.seed, d.clientId, d.version];
     },
   },
+  challenge: {
+    name: '挑战记录',
+    cols: ['时间', '游戏名', '区服', '类型', '我方阵容', '加权胜率', '斩首胜', '优势平', '被斩首', '逐队明细', '客户端ID', '网页版本'],
+    row: function (d) {
+      return [now(), d.name, d.server, d.kind, d.red, d.weighted, d.victory, d.edge, d.defeat, d.detail, d.clientId, d.version];
+    },
+  },
   feedback: {
     name: '反馈',
     cols: ['时间', '游戏名', '区服', '是否符合预期', '留言', '最近一局红队', '最近一局蓝队', '最近一局结果', '客户端ID', '网页版本', '设备'],
@@ -66,9 +73,34 @@ function doPost(e) {
   }
 }
 
-/** 浏览器直接打开网址时显示一句话，确认部署成功 */
-function doGet() {
-  return ContentService.createTextOutput('野韭兵推数据接收端：运行正常');
+/**
+ * GET：
+ *   ?board=hot|yejiu → 胜率排行（只公开 游戏名 / 阵容 / 加权胜率 / 被斩首 / 时间；每个「游戏名+阵容」只留最好一次，前 50）
+ *   无参数            → 一句话，确认部署成功
+ * 其余数据（区服、客户端ID、设备、配队记录、反馈）一律不对外。
+ */
+function doGet(e) {
+  var board = e && e.parameter && e.parameter.board;
+  if (board !== 'hot' && board !== 'yejiu') {
+    return ContentService.createTextOutput('野韭兵推数据接收端：运行正常');
+  }
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(SHEETS.challenge.name);
+  if (!sh || sh.getLastRow() < 2) return reply({ ok: true, rows: [] });
+  var values = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues();
+  var best = {};
+  for (var i = 0; i < values.length; i++) {
+    var r = values[i];
+    if (String(r[3]) !== board) continue;
+    var key = r[1] + '\u0001' + r[4];
+    var w = Number(r[5]) || 0;
+    if (!best[key] || w > best[key].weighted) {
+      best[key] = { name: String(r[1]), lineup: String(r[4]), weighted: w, defeat: Number(r[8]) || 0, time: String(r[0]) };
+    }
+  }
+  var rows = Object.keys(best).map(function (k) { return best[k]; });
+  rows.sort(function (a, b) { return b.weighted - a.weighted; });
+  return reply({ ok: true, rows: rows.slice(0, 50) });
 }
 
 function now() {
