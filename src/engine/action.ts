@@ -4323,9 +4323,10 @@ function inflictStatusCore(
       pushStatus(ctx, target, create, sourceSkillType, sourceSkillId, casterId);
       return;
     }
-    // 敏感性开关（本地 2026-11-27，用户：「有些是取较高，有些是战法冲突、新的不会生效」）：
-    // DEBUFF_FIRST=1 → 同类型「造成伤害降低」（负的 damage_boost，如 始计 vs 无心恋战）改为先施加者生效
-    if (localFlag('DEBUFF_FIRST') === '1' && isBoost && incomingVal < 0 && curVal < 0) {
+    // 野韭版口径（用户 2026-11-27 以实战战报确认）：同类型、不同战法的「造成伤害降低」（负的 damage_boost，
+    // 如 始计「敌兵力最高者下一次伤害降低」vs 无心恋战「敌军群体伤害降低」）→ **先施加者生效、后施加者不生效**，
+    // 与数值无关。增伤（正值）仍按上游「数值取较高」。DEBUFF_HIGHER=1 可切回旧口径做对照。
+    if (localFlag('DEBUFF_HIGHER') !== '1' && isBoost && incomingVal < 0 && curVal < 0) {
       ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: sameType.type, sourceSkillType, detail: '降伤冲突（先施加者生效），未生效' });
       return;
     }
