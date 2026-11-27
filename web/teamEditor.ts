@@ -53,6 +53,7 @@ import { createBattleView } from './battleView';
 import { createBattleSummary, createStatsView } from './battleSummary';
 import { asset } from './assets';
 import { skinsOf, currentSkin, setActiveSkin } from './skins';
+import { recommendSkills, recommendTroops, recommendTraits, recTitle } from './recommend';
 import { openPlayback } from './playback/playbackView';
 import {
   PLAN_MAX,
@@ -1382,10 +1383,15 @@ export function openHeroDetail(heroId: string, opts: DetailOpts): void {
         </div>`;
     }
     const cur = slot.secondaryTroop;
-    const cards = options
+    // 野韭版：本武将在主流阵容里用过的兵种排前面，打「★ 推荐」角标
+    const troopRecs = recommendTroops(heroId);
+    const troopRank = (t: string) => { const i = troopRecs.findIndex((r) => r.id === t); return i < 0 ? 99 : i; };
+    const cards = [...options]
+      .sort((a, b) => troopRank(a) - troopRank(b))
       .map((t) => {
         const def = SECONDARY_TROOPS[t];
         const selected = t === cur;
+        const trec = troopRecs.find((r) => r.id === t);
         const exclusive = def.exclusiveTrait.length
           ? def.exclusiveTrait.map((s) => `<li>${s}</li>`).join('')
           : '<li class="pending">专属特性待补（占位）</li>';
@@ -1395,6 +1401,7 @@ export function openHeroDetail(heroId: string, opts: DetailOpts): void {
             <i class="tc-check">${selected ? '✓' : ''}</i>
             <span class="tc-name">${t}</span>
             ${def.exclusive ? '<span class="tc-exclusive">专属</span>' : ''}
+            ${trec ? `<i class="rec-badge" title="${recTitle(trec)}">★ 推荐</i>` : ''}
           </div>
           <div class="tc-family">${def.family}</div>
           <ul class="tc-traits">${exclusive}</ul>
@@ -1414,12 +1421,20 @@ export function openHeroDetail(heroId: string, opts: DetailOpts): void {
 
     const poolHtml = !cur
       ? '<div class="ph-tip">先选择二级兵种，再学习通用特性</div>'
-      : `<div class="trait-pool">${pool
-          .map((t) => {
-            const used = learned.includes(t);
-            return `<button class="trait-option ${used ? 'used' : ''}" data-pick="${t}" ${used ? 'disabled' : ''}>${t}</button>`;
-          })
-          .join('')}</div>`;
+      : `<div class="trait-pool">${(() => {
+          // 野韭版：本武将（再退回同兵种其他武将）在主流阵容里学过的特性排前面并标星
+          const recs = recommendTraits(heroId, cur);
+          const rank = (t: string) => { const i = recs.findIndex((r) => r.id === t); return i < 0 ? 99 : i; };
+          return [...pool]
+            .sort((a, b) => rank(a) - rank(b))
+            .map((t) => {
+              const used = learned.includes(t);
+              const r = recs.find((x) => x.id === t);
+              const star = r ? `<i class="rec-star" title="${recTitle(r)}">★</i>` : '';
+              return `<button class="trait-option ${used ? 'used' : ''} ${r ? 'rec' : ''}" data-pick="${t}" ${used ? 'disabled' : ''}>${star}${t}</button>`;
+            })
+            .join('');
+        })()}</div>`;
 
     return `
       <div class="hd-troop">
@@ -2146,32 +2161,58 @@ function openSkillPicker(team: 'red' | 'blue', slotIndex: number, slot: SlotStat
   if (hero.mainSkillId) used.add(hero.mainSkillId);
   slot.extraSkillIds.forEach((id) => used.add(id));
 
+  // 野韭版：推荐战法置顶（本武将在主流阵容里带过的 → 全局热门），不用一个个找
+  const learnable = (id: string) => !isMainSkill(id) && isLearnableSkillListed(id) && !!SKILL_REGISTRY[id];
+  const recs = recommendSkills(hero.id, learnable);
+  const recById = new Map(recs.map((r) => [r.id, r]));
+
+  const makeItem = (id: string, s: Skill): HTMLElement => {
+    const item = document.createElement('div');
+    const rec = recById.get(id);
+    item.className = 'skill-pick-item' + (used.has(id) ? ' used' : '') + (rec ? ' rec' : '');
+    const tags = s.tags.length ? ` · ${s.tags.join(',')}` : '';
+    const tagText = BAIJIA_SKILL_META[id]?.setName ?? gradeLabel(skillGrade(id));
+    const recBadge = rec
+      ? `<i class="rec-badge" title="${recTitle(rec)}">${rec.source === 'hero' ? '★ 推荐' : '热门'}</i>`
+      : '';
+    item.innerHTML = `
+      <div class="pick-line">
+        ${skillIconHtml(id, 34)}
+        <div class="pick-info">
+          <div class="sn">${s.name}<i class="grade grade-${skillGrade(id).toLowerCase()}">${tagText}</i>${recBadge}</div>
+          <div class="sm">${SKILL_TYPE_NAME[s.type]} · ${skillMeta(s)}${tags}</div>
+        </div>
+      </div>
+    `;
+    item.onclick = () => {
+      if (used.has(id)) return;
+      onPick(id);
+      close();
+    };
+    return item;
+  };
+  const sectionHead = (text: string): HTMLElement => {
+    const h = document.createElement('div');
+    h.className = 'skill-pick-section';
+    h.textContent = text;
+    return h;
+  };
+
   const draw = () => {
     listBox.innerHTML = '';
     const q = input.value.trim().toLowerCase();
     /** 只列出可携带通用战法，不含任何武将主战法（与战法背包一致） */
-    const entries = Object.entries(SKILL_REGISTRY).filter(([id]) => !isMainSkill(id) && isLearnableSkillListed(id));
-    for (const [id, s] of entries) {
-      if (!skillMatchesFilter(id, s, sel, q)) continue;
-      const item = document.createElement('div');
-      item.className = 'skill-pick-item' + (used.has(id) ? ' used' : '');
-      const tags = s.tags.length ? ` · ${s.tags.join(',')}` : '';
-      const tagText = BAIJIA_SKILL_META[id]?.setName ?? gradeLabel(skillGrade(id));
-      item.innerHTML = `
-        <div class="pick-line">
-          ${skillIconHtml(id, 34)}
-          <div class="pick-info">
-            <div class="sn">${s.name}<i class="grade grade-${skillGrade(id).toLowerCase()}">${tagText}</i></div>
-            <div class="sm">${SKILL_TYPE_NAME[s.type]} · ${skillMeta(s)}${tags}</div>
-          </div>
-        </div>
-      `;
-      item.onclick = () => {
-        if (used.has(id)) return;
-        onPick(id);
-        close();
-      };
-      listBox.appendChild(item);
+    const entries = Object.entries(SKILL_REGISTRY).filter(([id]) => learnable(id));
+    const shown = entries.filter(([id, s]) => skillMatchesFilter(id, s, sel, q));
+    const recShown = recs.filter((r) => shown.some(([id]) => id === r.id));
+    if (recShown.length) {
+      listBox.appendChild(sectionHead(`推荐战法 · 来自主流阵容（${recShown.length}）`));
+      for (const r of recShown) listBox.appendChild(makeItem(r.id, SKILL_REGISTRY[r.id]));
+      listBox.appendChild(sectionHead('全部战法'));
+    }
+    for (const [id, s] of shown) {
+      if (recById.has(id)) continue;
+      listBox.appendChild(makeItem(id, s));
     }
   };
   input.addEventListener('input', draw);
