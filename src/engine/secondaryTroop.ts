@@ -478,8 +478,10 @@ export function traitStatBonus(
   if (!traits || traits.length === 0) return 0;
   let bonus = 0;
   if (traits.includes('利刃') && kind === 'attack') {
-    // 非主动战法数（含自带主战法）：主动 = activeSkillIds（主战法若为主动需排除，此处按「自带战法」口径）
-    const nonActive = general.activeSkillIds.length + general.passiveSkillIds.length + general.commandSkillIds.length + general.pursuitSkillIds.length;
+    // 非主动战法数（含自带主战法）= 被动 + 指挥 + 追击；主动战法不计。
+    // 2026-11-28 修：旧实现把 activeSkillIds 也加进来，等于「三个战法全算」恒 +66
+    // （甘宁 侵掠如火 + 汜水关 + 及锋而试 只有 1 个非主动，应 +22）。
+    const nonActive = general.passiveSkillIds.length + general.commandSkillIds.length + general.pursuitSkillIds.length;
     bonus += liRenAttackBonus(nonActive);
   }
   const diLi = traits.includes('地利') ? diLiBonus(general.position) : {};
