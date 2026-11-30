@@ -312,7 +312,11 @@ export function portraitSrc(heroId: string): string {
  */
 export const HERO_RECORDS: Record<string, HeroRecord> = {};
 for (const h of SLOTTED_HEROES) {
-  HERO_RECORDS[h.id] = h as unknown as HeroRecord;
+  // 性别从 hero_meta.json 注入（heroes.json 不带 gender 字段）。2026-11-30 修：之前网页/本地批量建将
+  // 一律 gender=undefined，女性限定效果（障日「阵舞」、比翼「矜节」等）从未生效。
+  const sex = HERO_META[h.id];
+  const gender = sex === '女' ? 'female' : sex === '男' ? 'male' : undefined;
+  HERO_RECORDS[h.id] = { ...(h as unknown as HeroRecord), gender };
 }
 
 /** id → 武将（含下架：战报/槽位卡渲染要用到全部武将的姓名与画像） */
