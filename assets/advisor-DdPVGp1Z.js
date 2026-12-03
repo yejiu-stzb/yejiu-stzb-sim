@@ -1,1 +1,0 @@
-import"./teamEditor-CYx7MeVM.js";import{m as e,c as n}from"./advisorHost-vdmROd7h.js";function r(o){const t=e(o,{host:n()});return{destroy:()=>t.destroy()}}if(typeof document<"u"){const o=document.getElementById("app");o&&r(o)}
