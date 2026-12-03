@@ -200,6 +200,36 @@ export interface CalcInput {
 }
 
 /**
+ * 本地校准系数（只在 Node 批量脚本里读环境变量，浏览器恒为 1）：
+ * CAL_DMG = 全局伤害倍率，CAL_HEAL = 全局恢复倍率。第一次用到时才读（批量脚本可以在顶层先设默认值）。
+ * 2026-11-28 用 184 场满兵真实战报回放校准：CAL_HEAL=2 把 Brier 从 0.472 降到 0.429（两半数据都变好），
+ * CAL_DMG 下调反而变差。local_batch.mts 默认 CAL_HEAL=2；网页不受影响。
+ */
+/**
+ * 城池设施面板加成（本地批量脚本用，浏览器恒为 0）：环境变量 CITY_BONUS = 四维各加多少点。
+ * 用户 2026-12-01 确认：城池设施攻击 / 防御 / 谋略 / 速度四项都 +20（游戏属性提示「城池设施 +20.00」）。
+ * 双方所有武将同加，开战时一次性加到面板上（战法按属性缩放会读到）。
+ */
+let cityCache: number | undefined;
+export function cityBonus(): number {
+  if (cityCache !== undefined) return cityCache;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const v = Number(env?.CITY_BONUS);
+  return (cityCache = Number.isFinite(v) && v > 0 ? v : 0);
+}
+
+let calCache: { dmg: number; heal: number } | undefined;
+function cal(): { dmg: number; heal: number } {
+  if (calCache) return calCache;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const f = (name: string) => {
+    const v = Number(env?.[name]);
+    return Number.isFinite(v) && v > 0 ? v : 1;
+  };
+  return (calCache = { dmg: f('CAL_DMG'), heal: f('CAL_HEAL') });
+}
+
+/**
  * 计算一次伤害，返回三部分拆解与总伤害。
  * 攻击伤害：三部分（随机仅存在于攻击基础系数 0.30~0.39，无宏观波动）；
  * 谋略：三部分，无随机。
@@ -248,7 +278,7 @@ export function calcDamage(input: CalcInput, rng: Rng): { damage: number; breakd
     base: Math.round(base),
     main: Math.round(main),
   };
-  const damage = breakdown.troopBase + breakdown.base + breakdown.main;
+  const damage = (breakdown.troopBase + breakdown.base + breakdown.main) * cal().dmg;
 
   return { damage: Math.max(1, Math.round(damage)), breakdown };
 }
@@ -263,7 +293,7 @@ export function calcDamage(input: CalcInput, rng: Rng): { damage: number; breakd
  *  - 实际恢复量还受伤兵池/兵力缺口截断（recoverTroops）
  */
 export function calcHealAmount(troops: number, rate: number, healBoost = 0): number {
-  return Math.floor(Math.round(unitDamage(troops, 'physical')) * (rate / 100) * (1 + healBoost));
+  return Math.floor(Math.round(unitDamage(troops, 'physical')) * (rate / 100) * (1 + healBoost) * cal().heal);
 }
 
 /** 目标当前兵力截断（伤害先取整再截断，避免减伤比例产生浮点兵力） */

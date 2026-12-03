@@ -1097,6 +1097,8 @@ export interface RepeatStrategySpec {
 }
 
 interface BaseSkill {
+  /** 友军目标池排除自身（「友军」不含自身）；对主动 / 指挥统一生效，见 CommandSkill 同名字段说明 */
+  excludeSelfTarget?: true;
   id: string;
   name: string;
   type: SkillType;
@@ -1956,6 +1958,13 @@ export interface OnHurtConfig {
   casterAttackRangeAbove?: number;
   /** 独立判定次数（缓师 2），缺省 1 */
   rolls?: number;
+  /**
+   * victim='enemy' 时只对开战时随机锁定的 N 名敌军判定（知己知彼「敌军群体」= 随机 2 人）。
+   * 锁定在准备阶段完成，存于 LockedCommand.hurtVictims。
+   */
+  victimGroupCount?: number;
+  /** victim='ally' 时不含施法者自身（持玺兴兵「友军全体」） */
+  excludeSelfVictim?: boolean;
   /**
    * 效果落点：
    * - skill_targets：按战法距离/目标模式重选敌军并结算 output（盲侯反击）

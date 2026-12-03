@@ -14,7 +14,7 @@
         7437,
         10000
       ],
-      "eventCount": 141,
+      "eventCount": 137,
       "events": [
         {
           "type": "battle_start",
@@ -304,28 +304,8 @@
         },
         {
           "type": "status_expired",
-          "unitId": "t1",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-front",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -1379,7 +1359,7 @@
         2115,
         9445
       ],
-      "eventCount": 247,
+      "eventCount": 241,
       "events": [
         {
           "type": "battle_start",
@@ -1930,43 +1910,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "t2a",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "t2b",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "t2c",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "t2c",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-front",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -3864,16 +3814,16 @@
       "result": "draw",
       "rounds": 8,
       "finalMyTroops": [
-        5759,
-        9716,
+        5602,
+        9565,
         10000
       ],
       "finalEnemyTroops": [
         0,
-        6971,
-        7763
+        5791,
+        8772
       ],
-      "eventCount": 258,
+      "eventCount": 250,
       "events": [
         {
           "type": "battle_start",
@@ -4361,43 +4311,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "t3a",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "t3b",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "t3b",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "t3c",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-back",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -5095,10 +5015,10 @@
           "sourceId": "t3a",
           "targetId": "enemy-mid",
           "distance": 2,
-          "damage": 399,
+          "damage": 393,
           "breakdown": {
             "troopBase": 193,
-            "base": 35,
+            "base": 29,
             "main": 171
           },
           "modifiers": {
@@ -5106,7 +5026,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 8531
+          "afterTroops": 8537
         },
         {
           "type": "unit_act_end",
@@ -5141,10 +5061,10 @@
           "sourceId": "t3c",
           "targetId": "enemy-front",
           "distance": 3,
-          "damage": 575,
+          "damage": 589,
           "breakdown": {
             "troopBase": 211,
-            "base": 55,
+            "base": 69,
             "main": 309
           },
           "modifiers": {
@@ -5152,7 +5072,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 5014
+          "afterTroops": 5000
         },
         {
           "type": "unit_act_end",
@@ -5168,12 +5088,12 @@
         {
           "type": "attack_hit",
           "sourceId": "enemy-front",
-          "targetId": "t3b",
-          "distance": 2,
-          "damage": 284,
+          "targetId": "t3a",
+          "distance": 1,
+          "damage": 285,
           "breakdown": {
             "troopBase": 147,
-            "base": 26,
+            "base": 27,
             "main": 111
           },
           "modifiers": {
@@ -5181,7 +5101,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 9716
+          "afterTroops": 7947
         },
         {
           "type": "unit_act_end",
@@ -5210,7 +5130,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7872
+          "afterTroops": 7587
         },
         {
           "type": "unit_act_end",
@@ -5237,28 +5157,28 @@
           "type": "round_end",
           "round": 4,
           "myTroops": [
-            7872,
-            9716,
+            7587,
+            10000,
             10000
           ],
           "enemyTroops": [
-            5014,
-            8531,
+            5000,
+            8537,
             9356
           ],
           "myWounded": [
-            1625,
-            270,
+            1896,
+            0,
             0
           ],
           "enemyWounded": [
-            3923,
-            1248,
+            3937,
+            1242,
             612
           ],
           "myDead": [
-            503,
-            14,
+            517,
+            0,
             0
           ],
           "enemyDead": [
@@ -5308,18 +5228,18 @@
           "sourceId": "t3b",
           "targetId": "enemy-front",
           "distance": 2,
-          "damage": 611,
+          "damage": 608,
           "breakdown": {
-            "troopBase": 208,
-            "base": 72,
-            "main": 331
+            "troopBase": 211,
+            "base": 64,
+            "main": 333
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 4403
+          "afterTroops": 4392
         },
         {
           "type": "unit_act_end",
@@ -5347,8 +5267,8 @@
           "unitId": "t3a",
           "skillId": "jiagong",
           "targetIds": [
-            "enemy-front",
-            "enemy-back"
+            "enemy-mid",
+            "enemy-front"
           ]
         },
         {
@@ -5360,15 +5280,15 @@
         {
           "type": "damage",
           "sourceId": "t3a",
-          "targetId": "enemy-front",
+          "targetId": "enemy-mid",
           "skillId": "jiagong",
           "skillName": "夹攻",
           "damageType": "strategy",
-          "damage": 636,
+          "damage": 629,
           "breakdown": {
-            "troopBase": 98,
+            "troopBase": 96,
             "base": 104,
-            "main": 434
+            "main": 429
           },
           "modifiers": {
             "caused": [],
@@ -5376,20 +5296,20 @@
             "reduce": []
           },
           "damageRate": 220,
-          "afterTroops": 3767
+          "afterTroops": 7908
         },
         {
           "type": "damage",
           "sourceId": "t3a",
-          "targetId": "enemy-back",
+          "targetId": "enemy-front",
           "skillId": "jiagong",
           "skillName": "夹攻",
           "damageType": "strategy",
-          "damage": 636,
+          "damage": 629,
           "breakdown": {
-            "troopBase": 98,
+            "troopBase": 96,
             "base": 104,
-            "main": 434
+            "main": 429
           },
           "modifiers": {
             "caused": [],
@@ -5397,7 +5317,7 @@
             "reduce": []
           },
           "damageRate": 220,
-          "afterTroops": 8720
+          "afterTroops": 3763
         },
         {
           "type": "unit_act_start",
@@ -5411,18 +5331,18 @@
           "sourceId": "t3a",
           "targetId": "enemy-front",
           "distance": 1,
-          "damage": 386,
+          "damage": 379,
           "breakdown": {
-            "troopBase": 189,
-            "base": 29,
-            "main": 168
+            "troopBase": 185,
+            "base": 28,
+            "main": 166
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 3381
+          "afterTroops": 3384
         },
         {
           "type": "unit_act_end",
@@ -5440,16 +5360,10 @@
           "unitId": "t3c",
           "skillId": "zaochuan",
           "skillName": "凿穿",
-          "success": true,
+          "success": false,
           "rate": 25,
           "baseRate": 25,
           "morale": 100
-        },
-        {
-          "type": "skill_target",
-          "unitId": "t3c",
-          "skillId": "zaochuan",
-          "targetIds": []
         },
         {
           "type": "unit_act_start",
@@ -5463,10 +5377,10 @@
           "sourceId": "t3c",
           "targetId": "enemy-front",
           "distance": 3,
-          "damage": 589,
+          "damage": 582,
           "breakdown": {
             "troopBase": 211,
-            "base": 69,
+            "base": 62,
             "main": 309
           },
           "modifiers": {
@@ -5474,7 +5388,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 2792
+          "afterTroops": 2802
         },
         {
           "type": "unit_act_end",
@@ -5492,10 +5406,10 @@
           "sourceId": "enemy-front",
           "targetId": "t3a",
           "distance": 1,
-          "damage": 211,
+          "damage": 210,
           "breakdown": {
-            "troopBase": 99,
-            "base": 28,
+            "troopBase": 100,
+            "base": 26,
             "main": 84
           },
           "modifiers": {
@@ -5503,7 +5417,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7661
+          "afterTroops": 7377
         },
         {
           "type": "unit_act_end",
@@ -5521,18 +5435,18 @@
           "sourceId": "enemy-mid",
           "targetId": "t3a",
           "distance": 2,
-          "damage": 356,
+          "damage": 349,
           "breakdown": {
-            "troopBase": 196,
-            "base": 26,
-            "main": 134
+            "troopBase": 189,
+            "base": 29,
+            "main": 131
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7305
+          "afterTroops": 7028
         },
         {
           "type": "unit_act_end",
@@ -5559,34 +5473,34 @@
           "type": "round_end",
           "round": 5,
           "myTroops": [
-            7305,
-            9716,
+            7028,
+            10000,
             10000
           ],
           "enemyTroops": [
-            2792,
-            8531,
-            8720
+            2802,
+            7908,
+            9356
           ],
           "myWounded": [
-            1935,
-            232,
+            2162,
+            0,
             0
           ],
           "enemyWounded": [
-            5485,
-            1073,
-            1130
+            5475,
+            1666,
+            526
           ],
           "myDead": [
-            760,
-            52,
+            810,
+            0,
             0
           ],
           "enemyDead": [
             1723,
-            396,
-            150
+            426,
+            118
           ]
         },
         {
@@ -5613,10 +5527,16 @@
           "unitId": "t3b",
           "skillId": "tujin",
           "skillName": "突进",
-          "success": false,
+          "success": true,
           "rate": 25,
           "baseRate": 25,
           "morale": 100
+        },
+        {
+          "type": "skill_target",
+          "unitId": "t3b",
+          "skillId": "tujin",
+          "targetIds": []
         },
         {
           "type": "unit_act_start",
@@ -5630,18 +5550,18 @@
           "sourceId": "t3b",
           "targetId": "enemy-front",
           "distance": 2,
-          "damage": 599,
+          "damage": 612,
           "breakdown": {
-            "troopBase": 208,
-            "base": 60,
-            "main": 331
+            "troopBase": 211,
+            "base": 68,
+            "main": 333
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 2193
+          "afterTroops": 2190
         },
         {
           "type": "unit_act_end",
@@ -5676,18 +5596,18 @@
           "sourceId": "t3a",
           "targetId": "enemy-front",
           "distance": 1,
-          "damage": 380,
+          "damage": 371,
           "breakdown": {
-            "troopBase": 182,
-            "base": 34,
-            "main": 164
+            "troopBase": 178,
+            "base": 31,
+            "main": 162
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 1813
+          "afterTroops": 1819
         },
         {
           "type": "unit_act_end",
@@ -5722,10 +5642,10 @@
           "sourceId": "t3c",
           "targetId": "enemy-front",
           "distance": 3,
-          "damage": 589,
+          "damage": 575,
           "breakdown": {
             "troopBase": 211,
-            "base": 69,
+            "base": 55,
             "main": 309
           },
           "modifiers": {
@@ -5733,7 +5653,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 1224
+          "afterTroops": 1244
         },
         {
           "type": "unit_act_end",
@@ -5749,20 +5669,20 @@
         {
           "type": "attack_hit",
           "sourceId": "enemy-front",
-          "targetId": "t3a",
-          "distance": 1,
-          "damage": 125,
+          "targetId": "t3b",
+          "distance": 2,
+          "damage": 127,
           "breakdown": {
-            "troopBase": 51,
+            "troopBase": 52,
             "base": 25,
-            "main": 49
+            "main": 50
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7180
+          "afterTroops": 9873
         },
         {
           "type": "unit_act_end",
@@ -5780,18 +5700,18 @@
           "sourceId": "enemy-mid",
           "targetId": "t3a",
           "distance": 2,
-          "damage": 355,
+          "damage": 344,
           "breakdown": {
-            "troopBase": 196,
-            "base": 25,
-            "main": 134
+            "troopBase": 189,
+            "base": 24,
+            "main": 131
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 6825
+          "afterTroops": 6684
         },
         {
           "type": "unit_act_end",
@@ -5818,34 +5738,34 @@
           "type": "round_end",
           "round": 6,
           "myTroops": [
-            6825,
-            9716,
+            6684,
+            9873,
             10000
           ],
           "enemyTroops": [
-            1224,
-            8531,
-            8720
+            1244,
+            7908,
+            9356
           ],
           "myWounded": [
-            2120,
-            200,
+            2186,
+            121,
             0
           ],
           "enemyWounded": [
-            6207,
-            923,
-            972
+            6187,
+            1433,
+            452
           ],
           "myDead": [
-            1055,
-            84,
+            1130,
+            6,
             0
           ],
           "enemyDead": [
             2569,
-            546,
-            308
+            659,
+            192
           ]
         },
         {
@@ -5872,10 +5792,16 @@
           "unitId": "t3b",
           "skillId": "tujin",
           "skillName": "突进",
-          "success": false,
+          "success": true,
           "rate": 25,
           "baseRate": 25,
           "morale": 100
+        },
+        {
+          "type": "skill_target",
+          "unitId": "t3b",
+          "skillId": "tujin",
+          "targetIds": []
         },
         {
           "type": "unit_act_start",
@@ -5889,18 +5815,18 @@
           "sourceId": "t3b",
           "targetId": "enemy-front",
           "distance": 2,
-          "damage": 601,
+          "damage": 612,
           "breakdown": {
-            "troopBase": 208,
-            "base": 62,
-            "main": 331
+            "troopBase": 210,
+            "base": 70,
+            "main": 332
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 623
+          "afterTroops": 632
         },
         {
           "type": "unit_act_end",
@@ -5933,20 +5859,20 @@
         {
           "type": "attack_hit",
           "sourceId": "t3a",
-          "targetId": "enemy-mid",
-          "distance": 2,
-          "damage": 372,
+          "targetId": "enemy-front",
+          "distance": 1,
+          "damage": 360,
           "breakdown": {
-            "troopBase": 175,
-            "base": 36,
-            "main": 161
+            "troopBase": 173,
+            "base": 28,
+            "main": 159
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 8159
+          "afterTroops": 272
         },
         {
           "type": "unit_act_end",
@@ -5981,178 +5907,11 @@
           "sourceId": "t3c",
           "targetId": "enemy-front",
           "distance": 3,
-          "damage": 583,
+          "damage": 272,
           "breakdown": {
             "troopBase": 211,
             "base": 63,
             "main": 309
-          },
-          "modifiers": {
-            "caused": [],
-            "taken": [],
-            "reduce": []
-          },
-          "afterTroops": 40
-        },
-        {
-          "type": "unit_act_end",
-          "unitId": "t3c"
-        },
-        {
-          "type": "unit_act_start",
-          "unitId": "enemy-front",
-          "name": "木桩前锋",
-          "position": "前锋",
-          "phase": "normal_attack"
-        },
-        {
-          "type": "attack_hit",
-          "sourceId": "enemy-front",
-          "targetId": "t3a",
-          "distance": 1,
-          "damage": 33,
-          "breakdown": {
-            "troopBase": 2,
-            "base": 29,
-            "main": 2
-          },
-          "modifiers": {
-            "caused": [],
-            "taken": [],
-            "reduce": []
-          },
-          "afterTroops": 6792
-        },
-        {
-          "type": "unit_act_end",
-          "unitId": "enemy-front"
-        },
-        {
-          "type": "unit_act_start",
-          "unitId": "enemy-mid",
-          "name": "木桩中军",
-          "position": "中军",
-          "phase": "normal_attack"
-        },
-        {
-          "type": "attack_hit",
-          "sourceId": "enemy-mid",
-          "targetId": "t3a",
-          "distance": 2,
-          "damage": 354,
-          "breakdown": {
-            "troopBase": 192,
-            "base": 30,
-            "main": 132
-          },
-          "modifiers": {
-            "caused": [],
-            "taken": [],
-            "reduce": []
-          },
-          "afterTroops": 6438
-        },
-        {
-          "type": "unit_act_end",
-          "unitId": "enemy-mid"
-        },
-        {
-          "type": "unit_act_start",
-          "unitId": "enemy-back",
-          "name": "木桩大营",
-          "position": "大营",
-          "phase": "normal_attack"
-        },
-        {
-          "type": "no_attack_target",
-          "unitId": "enemy-back",
-          "name": "木桩大营",
-          "reason": "攻击距离 2 内无存活敌军"
-        },
-        {
-          "type": "unit_act_end",
-          "unitId": "enemy-back"
-        },
-        {
-          "type": "round_end",
-          "round": 7,
-          "myTroops": [
-            6438,
-            9716,
-            10000
-          ],
-          "enemyTroops": [
-            40,
-            8159,
-            8720
-          ],
-          "myWounded": [
-            2190,
-            172,
-            0
-          ],
-          "enemyWounded": [
-            6463,
-            1147,
-            836
-          ],
-          "myDead": [
-            1372,
-            112,
-            0
-          ],
-          "enemyDead": [
-            3497,
-            694,
-            444
-          ]
-        },
-        {
-          "type": "round_start",
-          "round": 8,
-          "turnOrder": [
-            "t3b",
-            "t3a",
-            "t3c",
-            "enemy-front",
-            "enemy-mid",
-            "enemy-back"
-          ]
-        },
-        {
-          "type": "unit_act_start",
-          "unitId": "t3b",
-          "name": "突进将",
-          "position": "中军",
-          "phase": "active_skill"
-        },
-        {
-          "type": "skill_trigger",
-          "unitId": "t3b",
-          "skillId": "tujin",
-          "skillName": "突进",
-          "success": false,
-          "rate": 25,
-          "baseRate": 25,
-          "morale": 100
-        },
-        {
-          "type": "unit_act_start",
-          "unitId": "t3b",
-          "name": "突进将",
-          "position": "中军",
-          "phase": "normal_attack"
-        },
-        {
-          "type": "attack_hit",
-          "sourceId": "t3b",
-          "targetId": "enemy-front",
-          "distance": 2,
-          "damage": 40,
-          "breakdown": {
-            "troopBase": 208,
-            "base": 64,
-            "main": 331
           },
           "modifiers": {
             "caused": [],
@@ -6166,6 +5925,155 @@
           "unitId": "enemy-front",
           "name": "木桩前锋",
           "side": "enemy"
+        },
+        {
+          "type": "unit_act_end",
+          "unitId": "t3c"
+        },
+        {
+          "type": "unit_act_start",
+          "unitId": "enemy-mid",
+          "name": "木桩中军",
+          "position": "中军",
+          "phase": "normal_attack"
+        },
+        {
+          "type": "attack_hit",
+          "sourceId": "enemy-mid",
+          "targetId": "t3a",
+          "distance": 1,
+          "damage": 350,
+          "breakdown": {
+            "troopBase": 189,
+            "base": 30,
+            "main": 131
+          },
+          "modifiers": {
+            "caused": [],
+            "taken": [],
+            "reduce": []
+          },
+          "afterTroops": 6334
+        },
+        {
+          "type": "unit_act_end",
+          "unitId": "enemy-mid"
+        },
+        {
+          "type": "unit_act_start",
+          "unitId": "enemy-back",
+          "name": "木桩大营",
+          "position": "大营",
+          "phase": "normal_attack"
+        },
+        {
+          "type": "attack_hit",
+          "sourceId": "enemy-back",
+          "targetId": "t3a",
+          "distance": 2,
+          "damage": 373,
+          "breakdown": {
+            "troopBase": 205,
+            "base": 30,
+            "main": 138
+          },
+          "modifiers": {
+            "caused": [],
+            "taken": [],
+            "reduce": []
+          },
+          "afterTroops": 5961
+        },
+        {
+          "type": "unit_act_end",
+          "unitId": "enemy-back"
+        },
+        {
+          "type": "round_end",
+          "round": 7,
+          "myTroops": [
+            5961,
+            9873,
+            10000
+          ],
+          "enemyTroops": [
+            0,
+            7908,
+            9356
+          ],
+          "myWounded": [
+            2566,
+            104,
+            0
+          ],
+          "enemyWounded": [
+            3901,
+            1232,
+            389
+          ],
+          "myDead": [
+            1473,
+            23,
+            0
+          ],
+          "enemyDead": [
+            6099,
+            860,
+            255
+          ]
+        },
+        {
+          "type": "round_start",
+          "round": 8,
+          "turnOrder": [
+            "t3b",
+            "t3a",
+            "t3c",
+            "enemy-mid",
+            "enemy-back"
+          ]
+        },
+        {
+          "type": "unit_act_start",
+          "unitId": "t3b",
+          "name": "突进将",
+          "position": "中军",
+          "phase": "active_skill"
+        },
+        {
+          "type": "skill_trigger",
+          "unitId": "t3b",
+          "skillId": "tujin",
+          "skillName": "突进",
+          "success": false,
+          "rate": 25,
+          "baseRate": 25,
+          "morale": 100
+        },
+        {
+          "type": "unit_act_start",
+          "unitId": "t3b",
+          "name": "突进将",
+          "position": "中军",
+          "phase": "normal_attack"
+        },
+        {
+          "type": "attack_hit",
+          "sourceId": "t3b",
+          "targetId": "enemy-mid",
+          "distance": 2,
+          "damage": 606,
+          "breakdown": {
+            "troopBase": 210,
+            "base": 64,
+            "main": 332
+          },
+          "modifiers": {
+            "caused": [],
+            "taken": [],
+            "reduce": []
+          },
+          "afterTroops": 7302
         },
         {
           "type": "unit_act_end",
@@ -6210,11 +6118,11 @@
           "skillId": "jiagong",
           "skillName": "夹攻",
           "damageType": "strategy",
-          "damage": 599,
+          "damage": 584,
           "breakdown": {
-            "troopBase": 89,
+            "troopBase": 85,
             "base": 104,
-            "main": 406
+            "main": 395
           },
           "modifiers": {
             "caused": [],
@@ -6222,7 +6130,7 @@
             "reduce": []
           },
           "damageRate": 220,
-          "afterTroops": 7560
+          "afterTroops": 6718
         },
         {
           "type": "damage",
@@ -6231,11 +6139,11 @@
           "skillId": "jiagong",
           "skillName": "夹攻",
           "damageType": "strategy",
-          "damage": 599,
+          "damage": 584,
           "breakdown": {
-            "troopBase": 89,
+            "troopBase": 85,
             "base": 104,
-            "main": 406
+            "main": 395
           },
           "modifiers": {
             "caused": [],
@@ -6243,7 +6151,7 @@
             "reduce": []
           },
           "damageRate": 220,
-          "afterTroops": 8121
+          "afterTroops": 8772
         },
         {
           "type": "unit_act_start",
@@ -6255,20 +6163,20 @@
         {
           "type": "attack_hit",
           "sourceId": "t3a",
-          "targetId": "enemy-back",
-          "distance": 2,
-          "damage": 358,
+          "targetId": "enemy-mid",
+          "distance": 1,
+          "damage": 352,
           "breakdown": {
-            "troopBase": 170,
-            "base": 31,
-            "main": 157
+            "troopBase": 163,
+            "base": 36,
+            "main": 153
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7763
+          "afterTroops": 6366
         },
         {
           "type": "unit_act_end",
@@ -6303,10 +6211,10 @@
           "sourceId": "t3c",
           "targetId": "enemy-mid",
           "distance": 3,
-          "damage": 589,
+          "damage": 575,
           "breakdown": {
             "troopBase": 211,
-            "base": 69,
+            "base": 55,
             "main": 309
           },
           "modifiers": {
@@ -6314,7 +6222,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 6971
+          "afterTroops": 5791
         },
         {
           "type": "unit_act_end",
@@ -6330,20 +6238,20 @@
         {
           "type": "attack_hit",
           "sourceId": "enemy-mid",
-          "targetId": "t3a",
-          "distance": 1,
-          "damage": 332,
+          "targetId": "t3b",
+          "distance": 2,
+          "damage": 308,
           "breakdown": {
-            "troopBase": 177,
-            "base": 29,
-            "main": 126
+            "troopBase": 160,
+            "base": 30,
+            "main": 118
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 6106
+          "afterTroops": 9565
         },
         {
           "type": "unit_act_end",
@@ -6361,18 +6269,18 @@
           "sourceId": "enemy-back",
           "targetId": "t3a",
           "distance": 2,
-          "damage": 347,
+          "damage": 359,
           "breakdown": {
-            "troopBase": 187,
-            "base": 30,
-            "main": 130
+            "troopBase": 199,
+            "base": 25,
+            "main": 135
           },
           "modifiers": {
             "caused": [],
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 5759
+          "afterTroops": 5602
         },
         {
           "type": "unit_act_end",
@@ -6382,34 +6290,34 @@
           "type": "round_end",
           "round": 8,
           "myTroops": [
-            5759,
-            9716,
+            5602,
+            9565,
             10000
           ],
           "enemyTroops": [
             0,
-            6971,
-            7763
+            5791,
+            8772
           ],
           "myWounded": [
-            2528,
-            148,
+            2548,
+            382,
             0
           ],
           "enemyWounded": [
-            3358,
-            2115,
-            1628
+            3901,
+            3071,
+            890
           ],
           "myDead": [
-            1713,
-            136,
+            1850,
+            53,
             0
           ],
           "enemyDead": [
-            6642,
-            914,
-            609
+            6099,
+            1138,
+            338
           ]
         },
         {
@@ -6417,14 +6325,14 @@
           "result": "draw",
           "rounds": 8,
           "myTroops": [
-            5759,
-            9716,
+            5602,
+            9565,
             10000
           ],
           "enemyTroops": [
             0,
-            6971,
-            7763
+            5791,
+            8772
           ]
         }
       ]
@@ -6444,7 +6352,7 @@
         7638,
         10000
       ],
-      "eventCount": 199,
+      "eventCount": 193,
       "events": [
         {
           "type": "battle_start",
@@ -6886,38 +6794,8 @@
         },
         {
           "type": "status_expired",
-          "unitId": "t4a",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "t4b",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "t4c",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-back",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -8441,7 +8319,7 @@
         6353,
         10000
       ],
-      "eventCount": 197,
+      "eventCount": 191,
       "events": [
         {
           "type": "battle_start",
@@ -8890,43 +8768,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "t5a",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "t5b",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "t5c",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "t5c",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-back",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -10439,7 +10287,7 @@
         5450,
         7557
       ],
-      "eventCount": 283,
+      "eventCount": 277,
       "events": [
         {
           "type": "battle_start",
@@ -10967,43 +10815,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "zhouyu",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "sunquan",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "sunquan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-back",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -13264,7 +13082,7 @@
         3876,
         4420
       ],
-      "eventCount": 430,
+      "eventCount": 422,
       "events": [
         {
           "type": "battle_start",
@@ -14117,38 +13935,8 @@
         },
         {
           "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "zhouyu",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "sunquan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-mid",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -15339,16 +15127,6 @@
         {
           "type": "unit_act_end",
           "unitId": "enemy-back"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "combo"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "attack_buff"
         },
         {
           "type": "round_end",
@@ -17363,7 +17141,7 @@
         2870,
         6883
       ],
-      "eventCount": 291,
+      "eventCount": 285,
       "events": [
         {
           "type": "battle_start",
@@ -17892,38 +17670,8 @@
         },
         {
           "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "zhouyu",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "sunquan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-front",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -20232,7 +19980,7 @@
         2312,
         3770
       ],
-      "eventCount": 267,
+      "eventCount": 261,
       "events": [
         {
           "type": "battle_start",
@@ -20891,43 +20639,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "weiyan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "lvmeng",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "lvmeng",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-mid",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -23109,11 +22827,11 @@
         9000
       ],
       "finalEnemyTroops": [
-        3181,
-        5219,
+        3183,
+        5220,
         8527
       ],
-      "eventCount": 285,
+      "eventCount": 279,
       "events": [
         {
           "type": "battle_start",
@@ -23420,7 +23138,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -23497,7 +23215,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -23540,17 +23258,17 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
           "sourceId": "weiguan",
           "targetId": "enemy-front",
           "distance": 1,
-          "damage": 607,
+          "damage": 606,
           "breakdown": {
             "troopBase": 201,
-            "base": 78,
+            "base": 77,
             "main": 328
           },
           "modifiers": {
@@ -23558,7 +23276,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 8852
+          "afterTroops": 8853
         },
         {
           "type": "unit_act_end",
@@ -23575,7 +23293,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(242)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(241.6)"
         },
         {
           "type": "attack_hit",
@@ -23610,7 +23328,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(280)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(279.2)"
         },
         {
           "type": "attack_hit",
@@ -23653,43 +23371,13 @@
         },
         {
           "type": "status_expired",
-          "unitId": "weiguan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "taishici",
           "statusType": "insight"
         },
         {
           "type": "status_expired",
-          "unitId": "taishici",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "sunquan",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
           "unitId": "enemy-front",
           "statusType": "insight"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-front",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-mid",
-          "statusType": "speed_buff"
-        },
-        {
-          "type": "status_expired",
-          "unitId": "enemy-back",
-          "statusType": "speed_buff"
         },
         {
           "type": "round_end",
@@ -23700,7 +23388,7 @@
             9000
           ],
           "enemyTroops": [
-            8852,
+            8853,
             9533,
             10000
           ],
@@ -23710,7 +23398,7 @@
             0
           ],
           "enemyWounded": [
-            1091,
+            1090,
             444,
             0
           ],
@@ -23748,7 +23436,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -23774,7 +23462,7 @@
               }
             ]
           },
-          "afterTroops": 8303
+          "afterTroops": 8304
         },
         {
           "type": "unit_act_start",
@@ -23859,7 +23547,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -23885,7 +23573,7 @@
               }
             ]
           },
-          "afterTroops": 7842
+          "afterTroops": 7843
         },
         {
           "type": "unit_act_end",
@@ -23902,7 +23590,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
@@ -23937,7 +23625,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "evasion_blocked",
@@ -23960,7 +23648,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(356)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(354.4)"
         },
         {
           "type": "evasion_blocked",
@@ -23998,7 +23686,7 @@
             9000
           ],
           "enemyTroops": [
-            7842,
+            7843,
             8946,
             10000
           ],
@@ -24008,7 +23696,7 @@
             0
           ],
           "enemyWounded": [
-            1898,
+            1897,
             940,
             0
           ],
@@ -24046,7 +23734,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -24123,7 +23811,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -24149,7 +23837,7 @@
               }
             ]
           },
-          "afterTroops": 7381
+          "afterTroops": 7382
         },
         {
           "type": "unit_act_end",
@@ -24166,7 +23854,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
@@ -24184,7 +23872,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 6796
+          "afterTroops": 6797
         },
         {
           "type": "unit_act_end",
@@ -24201,7 +23889,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "defense_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了38(238)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了37.6(237.6)"
         },
         {
           "type": "evasion_blocked",
@@ -24224,7 +23912,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "attack_hit",
@@ -24274,7 +23962,7 @@
             9000
           ],
           "enemyTroops": [
-            6796,
+            6797,
             8395,
             10000
           ],
@@ -24284,7 +23972,7 @@
             0
           ],
           "enemyWounded": [
-            2626,
+            2625,
             1331,
             0
           ],
@@ -24322,7 +24010,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "evasion_blocked",
@@ -24365,7 +24053,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(318)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(317.4)"
         },
         {
           "type": "damage",
@@ -24433,7 +24121,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -24459,7 +24147,7 @@
               }
             ]
           },
-          "afterTroops": 6336
+          "afterTroops": 6337
         },
         {
           "type": "unit_act_end",
@@ -24476,17 +24164,17 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
           "sourceId": "weiguan",
           "targetId": "enemy-mid",
           "distance": 2,
-          "damage": 589,
+          "damage": 588,
           "breakdown": {
             "troopBase": 191,
-            "base": 80,
+            "base": 79,
             "main": 318
           },
           "modifiers": {
@@ -24494,7 +24182,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 7806
+          "afterTroops": 7807
         },
         {
           "type": "unit_act_end",
@@ -24511,7 +24199,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(280)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(279.2)"
         },
         {
           "type": "attack_hit",
@@ -24546,7 +24234,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "attack_hit",
@@ -24589,8 +24277,8 @@
             9000
           ],
           "enemyTroops": [
-            6336,
-            7806,
+            6337,
+            7807,
             9080
           ],
           "myWounded": [
@@ -24599,8 +24287,8 @@
             0
           ],
           "enemyWounded": [
-            2695,
-            1705,
+            2694,
+            1704,
             874
           ],
           "myDead": [
@@ -24637,7 +24325,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -24743,7 +24431,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -24769,7 +24457,7 @@
               }
             ]
           },
-          "afterTroops": 7340
+          "afterTroops": 7341
         },
         {
           "type": "unit_act_end",
@@ -24786,7 +24474,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
@@ -24804,7 +24492,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 5768
+          "afterTroops": 5769
         },
         {
           "type": "unit_act_end",
@@ -24821,7 +24509,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "defense_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了38(238)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了37.6(237.6)"
         },
         {
           "type": "evasion_blocked",
@@ -24844,7 +24532,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "evasion_blocked",
@@ -24882,8 +24570,8 @@
             9000
           ],
           "enemyTroops": [
-            5768,
-            7340,
+            5769,
+            7341,
             8527
           ],
           "myWounded": [
@@ -24892,8 +24580,8 @@
             0
           ],
           "enemyWounded": [
-            2858,
-            1909,
+            2857,
+            1908,
             1277
           ],
           "myDead": [
@@ -24930,7 +24618,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -24956,7 +24644,7 @@
               }
             ]
           },
-          "afterTroops": 5223
+          "afterTroops": 5224
         },
         {
           "type": "unit_act_start",
@@ -25007,7 +24695,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -25033,7 +24721,7 @@
               }
             ]
           },
-          "afterTroops": 4758
+          "afterTroops": 4759
         },
         {
           "type": "unit_act_end",
@@ -25050,7 +24738,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
@@ -25068,7 +24756,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 6768
+          "afterTroops": 6769
         },
         {
           "type": "unit_act_end",
@@ -25085,7 +24773,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "defense_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了38(276)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了37.6(275.2)"
         },
         {
           "type": "attack_hit",
@@ -25120,7 +24808,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(280)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(279.2)"
         },
         {
           "type": "evasion_blocked",
@@ -25158,8 +24846,8 @@
             9000
           ],
           "enemyTroops": [
-            4758,
-            6768,
+            4759,
+            6769,
             8527
           ],
           "myWounded": [
@@ -25168,8 +24856,8 @@
             0
           ],
           "enemyWounded": [
-            3418,
-            2185,
+            3417,
+            2184,
             1098
           ],
           "myDead": [
@@ -25206,7 +24894,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -25232,7 +24920,7 @@
               }
             ]
           },
-          "afterTroops": 4227
+          "afterTroops": 4228
         },
         {
           "type": "unit_act_start",
@@ -25283,7 +24971,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -25309,7 +24997,7 @@
               }
             ]
           },
-          "afterTroops": 3758
+          "afterTroops": 3759
         },
         {
           "type": "unit_act_end",
@@ -25326,17 +25014,17 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
           "sourceId": "weiguan",
           "targetId": "enemy-front",
           "distance": 1,
-          "damage": 577,
+          "damage": 576,
           "breakdown": {
             "troopBase": 185,
-            "base": 80,
+            "base": 79,
             "main": 312
           },
           "modifiers": {
@@ -25344,7 +25032,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 3181
+          "afterTroops": 3183
         },
         {
           "type": "unit_act_end",
@@ -25361,7 +25049,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(280)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(279.2)"
         },
         {
           "type": "attack_hit",
@@ -25396,7 +25084,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "attack_hit",
@@ -25446,8 +25134,8 @@
             9000
           ],
           "enemyTroops": [
-            3181,
-            6768,
+            3183,
+            6769,
             8527
           ],
           "myWounded": [
@@ -25456,8 +25144,8 @@
             0
           ],
           "enemyWounded": [
-            4437,
-            1879,
+            4436,
+            1878,
             944
           ],
           "myDead": [
@@ -25466,7 +25154,7 @@
             0
           ],
           "enemyDead": [
-            2382,
+            2381,
             1353,
             529
           ]
@@ -25494,7 +25182,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "attack_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了33(285)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的攻击属性提高了32.7(284.7)"
         },
         {
           "type": "attack_hit",
@@ -25520,7 +25208,7 @@
               }
             ]
           },
-          "afterTroops": 6229
+          "afterTroops": 6230
         },
         {
           "type": "unit_act_start",
@@ -25571,7 +25259,7 @@
           "type": "status_inflicted",
           "unitId": "sunquan",
           "statusType": "attack_buff",
-          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了33(187)"
+          "detail": "【孙权】执行来自【卫瓘】的【持节镇西】效果！\n【孙权】的攻击属性提高了32.7(186.7)"
         },
         {
           "type": "attack_hit",
@@ -25597,7 +25285,7 @@
               }
             ]
           },
-          "afterTroops": 5771
+          "afterTroops": 5772
         },
         {
           "type": "unit_act_end",
@@ -25614,7 +25302,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "attack_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了33(204)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的攻击属性提高了32.7(203.7)"
         },
         {
           "type": "attack_hit",
@@ -25632,7 +25320,7 @@
             "taken": [],
             "reduce": []
           },
-          "afterTroops": 5219
+          "afterTroops": 5220
         },
         {
           "type": "unit_act_end",
@@ -25649,7 +25337,7 @@
           "type": "status_inflicted",
           "unitId": "taishici",
           "statusType": "defense_buff",
-          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了38(238)"
+          "detail": "【太史慈】执行来自【卫瓘】的【持节镇西】效果！\n【太史慈】的防御属性提高了37.6(237.6)"
         },
         {
           "type": "attack_hit",
@@ -25684,7 +25372,7 @@
           "type": "status_inflicted",
           "unitId": "weiguan",
           "statusType": "defense_buff",
-          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了38(318)"
+          "detail": "【卫瓘】执行来自【卫瓘】的【持节镇西】效果！\n【卫瓘】的防御属性提高了37.6(316.8)"
         },
         {
           "type": "attack_hit",
@@ -25734,8 +25422,8 @@
             9000
           ],
           "enemyTroops": [
-            3181,
-            5219,
+            3183,
+            5220,
             8527
           ],
           "myWounded": [
@@ -25744,8 +25432,8 @@
             0
           ],
           "enemyWounded": [
-            3816,
-            3087,
+            3815,
+            3086,
             812
           ],
           "myDead": [
@@ -25754,7 +25442,7 @@
             0
           ],
           "enemyDead": [
-            3003,
+            3002,
             1694,
             661
           ]
@@ -25769,8 +25457,8 @@
             9000
           ],
           "enemyTroops": [
-            3181,
-            5219,
+            3183,
+            5220,
             8527
           ]
         }

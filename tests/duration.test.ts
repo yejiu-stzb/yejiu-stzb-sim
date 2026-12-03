@@ -69,7 +69,7 @@ function makeCtx(): CombatContext {
 }
 
 describe('行动前施加（准备阶段）：计数器回合末递减，「前N回合」生效至第 N+1 回合行动前', () => {
-  it('避其锋芒 duration=3：行动前施加 → 第1/2/3回末各减1，第4回行动前消失', () => {
+  it('避其锋芒 duration=3：行动前施加 → 第1/2/3回末各减1，第4回合携带者自己行动前才消失（2026-12-02 按 43 份战报改）', () => {
     const ctx = makeCtx();
     const wg = makeUnit('caster', { position: '中军' });
     wg.general.commandSkillIds = ['biqi_fengmang'];
@@ -96,11 +96,15 @@ describe('行动前施加（准备阶段）：计数器回合末递减，「前N
     tickStatuses(ctx, [...ctx.myTeam, ...ctx.enemyTeam]);
     expect(hasStatus(ally, 'damage_reduce')).toBe(true);
 
-    // 回合 3 结束：1→0，消失（第4回合行动前不再有减伤）
+    // 回合 3 结束：1→0，仍挂着（第4回合比携带者先手的单位还吃得到）
     ctx.currentRound = 3;
     actUnit(ctx, ally);
     actUnit(ctx, e1);
     tickStatuses(ctx, [...ctx.myTeam, ...ctx.enemyTeam]);
+    expect(hasStatus(ally, 'damage_reduce')).toBe(true);
+    // 第4回合：携带者自己行动开始时移除
+    ctx.currentRound = 4;
+    actUnit(ctx, ally);
     expect(hasStatus(ally, 'damage_reduce')).toBe(false);
   });
 

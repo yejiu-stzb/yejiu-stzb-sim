@@ -167,18 +167,18 @@ describe('持节镇西：攻击/谋略/防御叠层', () => {
     ctx.enemyTeam = [e1];
     triggerCommandSkills(ctx, wg);
 
-    // 友军普攻 → 攻击 +round(22 + 0.15×(151-80)) = +33；增加后 100+33=133
+    // 友军普攻 → 攻击 22 + 0.15×(151-80) = +32.7（保留一位小数）；增加后 132.7
     actUnit(ctx, ally);
     const layer = ally.statuses.find((s) => s.type === 'attack_buff' && s.sourceSkillId === 'chijie_zhenxi');
     expect(layer).toBeDefined();
-    expect(layer && 'amount' in layer ? (layer as { amount: number }).amount : 0).toBe(33);
+    expect(layer && 'amount' in layer ? (layer as { amount: number }).amount : 0).toBeCloseTo(32.7, 5);
     const ev = ctx.events.find(
       (e): e is Extract<(typeof ctx.events)[number], { type: 'status_inflicted' }> =>
         e.type === 'status_inflicted' && e.statusType === 'attack_buff'
     );
     expect(ev?.detail).toBe(
       '【ally】执行来自【weiguan】的【持节镇西】效果！\n' +
-        '【ally】的攻击属性提高了33(133)'
+        '【ally】的攻击属性提高了32.7(132.7)'
     );
     // 打敌军：出手方只加攻击，不加防御（防御仅受击前）
     expect(buffLayers(ally, 'defense_buff')).toBe(0);
@@ -199,9 +199,9 @@ describe('持节镇西：攻击/谋略/防御叠层', () => {
 
     actUnit(ctx, ally); // 有 45% 概率发动夹攻
     const strat = ally.statuses.filter((s) => s.type === 'strategy_buff' && s.sourceSkillId === 'chijie_zhenxi');
-    // 夹攻不一定发动，但若发动必叠谋略层（round(22 + 0.15×(146-80)) = 32）
+    // 夹攻不一定发动，但若发动必叠谋略层（22 + 0.15×(146-80) = 31.9）
     for (const s of strat) {
-      expect((s as { amount: number }).amount).toBe(32);
+      expect((s as { amount: number }).amount).toBeCloseTo(31.9, 5);
     }
   });
 
@@ -238,16 +238,16 @@ describe('持节镇西：攻击/谋略/防御叠层', () => {
     );
     expect(stgEv?.detail).toBe(
       '【ally】执行来自【weiguan】的【持节镇西】效果！\n' +
-        '【ally】的谋略属性提高了32(182)'
+        '【ally】的谋略属性提高了31.9(181.9)'
     );
     const dmg = ctx.events.find(
       (e): e is Extract<(typeof ctx.events)[number], { type: 'damage' }> =>
         e.type === 'damage' && e.damageType === 'strategy'
     );
     expect(dmg).toBeDefined();
-    // 叠层后谋略 150+32=182；谋略基础 = round(182 × 0.5 × 目标谋略减伤)
+    // 叠层后谋略 150+31.9=181.9；谋略基础 = round(181.9 × 0.5 × 目标谋略减伤)
     const mit = targetStratMitigation(100);
-    expect(dmg!.breakdown.base).toBe(Math.round(182 * 0.5 * mit));
+    expect(dmg!.breakdown.base).toBe(Math.round(181.9 * 0.5 * mit));
     expect(dmg!.breakdown.base).not.toBe(Math.round(150 * 0.5 * mit));
     expect(buffLayers(ally, 'defense_buff')).toBe(0);
     expect(buffLayers(e1, 'defense_buff')).toBe(0);
@@ -345,13 +345,13 @@ describe('持节镇西：攻击/谋略/防御叠层', () => {
     actUnit(ctx, e1); // 敌方普攻 ally
     const def = ally.statuses.find((s) => s.type === 'defense_buff' && s.sourceSkillId === 'chijie_zhenxi');
     expect(def).toBeDefined();
-    expect(def && 'amount' in def ? (def as { amount: number }).amount : 0).toBe(32); // round(22 + 0.15×(144-80)) = 32
+    expect(def && 'amount' in def ? (def as { amount: number }).amount : 0).toBeCloseTo(31.6, 5); // 22 + 0.15×(144-80) = 31.6
     const defEv = ctx.events.find(
       (e): e is Extract<(typeof ctx.events)[number], { type: 'status_inflicted' }> =>
         e.type === 'status_inflicted' && e.statusType === 'defense_buff'
     );
-    // ally 默认防御 100 +32 = 132
-    expect(defEv?.detail).toContain('防御属性提高了32(132)');
+    // ally 默认防御 100 +31.6 = 131.6
+    expect(defEv?.detail).toContain('防御属性提高了31.6(131.6)');
     expect(defEv?.detail).not.toContain('层');
   });
 });
@@ -393,7 +393,7 @@ describe('持节镇西：叠层上限与衰减', () => {
     actUnit(ctx, ally);
     // 6 次攻击伤害 → 同来源封顶 4 层
     expect(buffLayers(ally, 'attack_buff')).toBe(4);
-    expect(buffAmount(ally, 'attack_buff')).toBe(4 * 33);
+    expect(buffAmount(ally, 'attack_buff')).toBeCloseTo(4 * 32.7, 5);
   });
 
   it('每层持续 1 回合（新口径）：本次行动叠的层本次享受，下次行动开始时移除', () => {
@@ -410,7 +410,7 @@ describe('持节镇西：叠层上限与衰减', () => {
     // 回合 1：1 次普攻 → 1 层（盟友攻击 100 + 33 = 133）
     actUnit(ctx, ally);
     expect(buffLayers(ally, 'attack_buff')).toBe(1);
-    expect(buffAmount(ally, 'attack_buff')).toBe(33);
+    expect(buffAmount(ally, 'attack_buff')).toBeCloseTo(32.7, 5);
 
     // 回合末不递减（第 2 组在携带者行动开始时递减）
     tickStatuses(ctx, [...ctx.myTeam, ...ctx.enemyTeam]);
@@ -425,7 +425,7 @@ describe('持节镇西：叠层上限与衰减', () => {
       .slice(mark)
       .filter((e): e is Extract<typeof e, { type: 'status_inflicted' }> => e.type === 'status_inflicted' && e.statusType === 'attack_buff');
     expect(layerEvents).toHaveLength(1);
-    expect(layerEvents[0].detail).toContain('攻击属性提高了33(133)');
+    expect(layerEvents[0].detail).toContain('攻击属性提高了32.7(132.7)');
 
     // 行动结束：本次行动新叠的 1 层仍在身（已计入本次行动 → remaining 0，下次行动开始时移除）
     expect(buffLayers(ally, 'attack_buff')).toBe(1);
@@ -464,9 +464,9 @@ describe('持节镇西 × 举贤决机（汉荀彧）：属性提升「之前」
     expect(triggers).toHaveLength(1);
     expect(triggers[0]).toMatchObject({ targetId: 'ally', success: true, rate: 100, baseRate: 100 });
 
-    // 叠层照旧：round(22 + 0.15×(151−80)) = 33
+    // 叠层照旧：22 + 0.15×(151−80) = 32.7
     expect(buffLayers(ally, 'attack_buff')).toBe(1);
-    expect(buffAmount(ally, 'attack_buff')).toBe(33);
+    expect(buffAmount(ally, 'attack_buff')).toBeCloseTo(32.7, 5);
   });
 
   it('友军受到伤害前：先判举贤决机（恢复）→ 再落防御层（恢复先于本次受击伤害）', () => {
@@ -495,7 +495,7 @@ describe('持节镇西 × 举贤决机（汉荀彧）：属性提升「之前」
     expect(heals).toHaveLength(1);
     expect(heals[0].targetId).toBe('ally'); // 判定恢复的是「被提升属性」的受击友军
     expect(buffLayers(ally, 'defense_buff')).toBe(1);
-    expect(buffAmount(ally, 'defense_buff')).toBe(32); // round(22 + 0.15×(144−80)) = 32
+    expect(buffAmount(ally, 'defense_buff')).toBeCloseTo(31.6, 5); // 22 + 0.15×(144−80) = 31.6
   });
 
   it('封顶后不落层即不判定：6 次攻击伤害 → 4 层 → 恰好 4 次判定', () => {
@@ -549,7 +549,7 @@ describe('持节镇西：战斗级（40级面板）', () => {
     );
     expect(atkLayers.length).toBeGreaterThan(0);
     expect(atkLayers[0].detail).toContain('执行来自');
-    expect(atkLayers[0].detail).toMatch(/攻击属性提高了\d+\(\d+\)/);
+    expect(atkLayers[0].detail).toMatch(/攻击属性提高了[\d.]+\([\d.]+\)/);
     expect(atkLayers[0].detail).not.toContain('层');
   });
 

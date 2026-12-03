@@ -344,21 +344,23 @@ export const BAIJIA_SKILLS: Record<string, Skill> = {
     targetSide: 'ally',
     tags: ['damage_reduce'],
     output: [],
-    initialOutput: [reduce(50, 20, 3, { damageType: 'physical' })],
-    onActSegments: [{
+    // 游戏内 Lv.10 文案（用户 2026-12-01 截图）：
+    //  ① 战斗开始后前 3 回合，使我军群体受到的攻击伤害降低 36.0%（受谋略属性影响）
+    //  ② 战斗开始后前 3 回合，使我军群体每回合各自有 90.0% 几率受到的前 2 次策略攻击伤害大幅降低
+    // ① 基础 36%（f13 16 + 0.4×f12 50），谋略成长沿用 f12/200；② 改为回合开始对锁定的 2 人各自判定 90%
+    //  （旧实现挂在携带者行动时、每次重抽 2 人、45% —— 携带者出手晚时减伤来不及生效）。
+    initialOutput: [reduce(50, 16, 3, { damageType: 'physical' })],
+    roundStartRepeat: {
       startRound: 1,
       endRound: 3,
-      rate: 0.45,
       output: [{
         kind: 'inflict_status',
-        targetSide: 'ally',
-        targetMode: 'group',
-        groupCount: 2,
+        chance: 0.9,
         // 息交2（550033 / 子战法 55103301）：effect 524、constant_param 9000、available_hit 2
         // ——「受到的前 2 次策略攻击伤害**大幅降低**」⇒「大幅度」一律取极大值哨兵（见 HUGE_MODIFIER_RATE）
         status: { type: 'damage_reduce', rate: HUGE_MODIFIER_RATE, duration: 1, damageType: 'strategy', charges: 2 },
       }],
-    }],
+    },
   }),
   bj_550034: prep({
     id: 'bj_550034',

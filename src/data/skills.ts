@@ -109,7 +109,7 @@ function guangwuDispatch(): SkillOutput {
           label: '落石',
           targetSide: 'enemy',
           targetMode: 'group',
-          groupCount: 2,
+          groupCount: [1, 2], // 本地补丁 2026-12-02：官方 1-2 目标；实战 1:2 = 17:16
           outputs: [
             {
               kind: 'strategy_damage',
@@ -181,6 +181,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.45,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage'],
     output: [{ kind: 'strategy_damage', rate: 89.6, strategyScaled: true, growthRate: 0.945 }],
   },
@@ -375,6 +376,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     targetMode: 'all',
     retainAfterDeath: true,
     tags: ['attack_buff', 'defense_buff', 'strategy_buff'],
+    // 22 + 0.15×(属性−80)，四舍五入保留一位小数（社区阈值表 + 实战详情 46.2/49.7 的一位小数一致）。
+    // 2026-12-01 曾误调成 0.18：实战偏高的原因是模拟器缺城池设施等面板加成，不是成长率。
     stackBuff: {
       onAttack: { maxStacks: 4, perStack: 22, growthRate: 0.15 },
       onStrategy: { maxStacks: 4, perStack: 22, growthRate: 0.15 },
@@ -1614,6 +1617,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 1,
     targetMode: 'all',
     targetSide: 'ally',
+    // 「友军」不含施法者自身（2026-12-01 按正文统一修正）
+    excludeSelfTarget: true,
     retainAfterDeath: true,
     roundRepeat: { startRound: 1, endRound: 8, rate: 0.5 },
     initialOutput: [
@@ -1675,6 +1680,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 5,
     triggerRate: 0.50,
     targetMode: 'group',
+    groupCount: [2, 3], // 本地补丁 2026-12-02：官方「有效距离内2-3个目标」
     targetSide: 'enemy',
     tags: ['panic'],
     output: [{ kind: 'inflict_status', status: { type: 'panic', duration: 2, rate: 127, growthRate: 1.275 } }],
@@ -1688,6 +1694,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.50,
     targetMode: 'group',
+    groupCount: [2, 3], // 本地补丁 2026-12-02：官方「有效距离内2-3个目标」
     targetSide: 'enemy',
     tags: ['damage', 'burning'],
     output: [
@@ -1723,6 +1730,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.40,
     targetMode: 'group',
+    groupCount: [2, 3], // 本地补丁 2026-12-02：官方「有效距离内2-3个目标」
     targetSide: 'enemy',
     tags: ['sorcery'],
     output: [{ kind: 'inflict_status', status: { type: 'sorcery', duration: 2, rate: 116, growthRate: 1.15 } }],
@@ -1786,6 +1794,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 3,
     triggerRate: 1,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     targetSide: 'enemy',
     tags: ['damage', 'taunt', 'damage_reduce'],
     output: [
@@ -2553,6 +2562,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 5,
     triggerRate: 0.4,
     targetMode: 'group',
+    groupCount: [2, 3], // 本地补丁 2026-12-02：官方「有效距离内2-3个目标」
     tags: ['panic', 'damage_boost'],
     output: [
       { kind: 'inflict_status', status: { type: 'panic', duration: 2, rate: 130, growthRate: 1.3 } },
@@ -2613,6 +2623,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 5,
     triggerRate: 0.5,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage'],
     output: [{ kind: 'strategy_damage', rate: 231, strategyScaled: true, growthRate: 2.45 }],
   },
@@ -2797,6 +2808,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 3,
     triggerRate: 0.35,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     targetSide: 'ally',
     tags: ['heal'],
     output: [{ kind: 'heal', rate: 98, strategyScaled: true, growthRate: 0.975 }],
@@ -2966,6 +2978,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 2,
     triggerRate: 0.45,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage', 'debuff_defense'],
     output: [
       { kind: 'strategy_damage', rate: 105, strategyScaled: true, growthRate: 1.05 },
@@ -2982,6 +2995,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 2,
     triggerRate: 0.45,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage', 'debuff_defense'],
     output: [
       { kind: 'strategy_damage', rate: 92.2, strategyScaled: true, growthRate: 0.89 },
@@ -3010,6 +3024,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 3,
     triggerRate: 0.3,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage'],
     output: [{ kind: 'physical_damage', rate: 145 }],
   },
@@ -3085,6 +3100,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 3,
     triggerRate: 0.35,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage', 'debuff_defense'],
     output: [
       { kind: 'physical_damage', rate: 120 },
@@ -3100,6 +3116,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.3,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage_boost'],
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', rate: -0.15, duration: 2, direction: 'caused', strategyScaled: true, growthRate: 0.125 } }],
   },
@@ -3112,6 +3129,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.3,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage_boost'],
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'physical', rate: 0.13, duration: 2, strategyScaled: true, growthRate: 0.1 } }],
   },
@@ -3124,6 +3142,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.3,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage_boost'],
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'strategy', rate: 0.13, duration: 2, strategyScaled: true, growthRate: 0.1 } }],
   },
@@ -3172,6 +3191,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     range: 4,
     triggerRate: 0.3,
     targetMode: 'group',
+    groupCount: [1, 2], // 本地补丁 2026-12-02：官方「有效距离内1-2个目标」
     tags: ['damage_boost'],
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', rate: -0.15, duration: 2, direction: 'caused', strategyScaled: true, growthRate: 0.125 } }],
   },
@@ -3253,6 +3273,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 0.3,
     targetMode: 'all',
     targetSide: 'ally',
+    // 「友军」不含施法者自身（2026-12-01 按正文统一修正）
+    excludeSelfTarget: true,
     tags: ['damage_reduce'],
     output: [{ kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.16, duration: 2, strategyScaled: true, growthRate: 0.1 } }],
   },
@@ -3731,6 +3753,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 0.45,
     targetMode: 'all',
     targetSide: 'ally',
+    // 「友军」不含施法者自身（2026-12-01 按正文统一修正）
+    excludeSelfTarget: true,
     tags: ['heal'],
     output: [
       { kind: 'inflict_status', status: { type: 'rest', rate: 122, growthRate: 1.15, duration: 2, strategyScaled: true } },
@@ -3749,6 +3773,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 0.35,
     targetMode: 'group',
     targetSide: 'ally',
+    // 「友军」不含施法者自身（2026-12-01 按正文统一修正）
+    excludeSelfTarget: true,
     groupCount: [1, 2],
     tags: ['heal'],
     output: [
@@ -4056,6 +4082,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     tags: ['heal', 'buff_attack', 'buff_strategy', 'debuff_attack', 'debuff_strategy'],
     onHurt: {
       victim: 'ally',
+      // 「友军全体」不含施法者自身（2026-12-01）
+      excludeSelfVictim: true,
       troopRatio: { below: 50 },
       maxTriggers: 3,
       applyTo: 'victim',
@@ -6069,6 +6097,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     targetMode: 'group',
     groupCount: 2,
     targetSide: 'ally',
+    // 「友军群体」不含施法者自身（用户 2026-12-01：久战的携带者吃不到加成）
+    excludeSelfTarget: true,
     tags: ['damage_boost'],
     output: [],
     allyDealStack: {
@@ -6082,7 +6112,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
         direction: 'caused',
         damageType: 'strategy',
         strategyScaled: true,
-        growthRate: 0.025,
+        growthRate: 0.031, // 2026-12-02 战报每层 11/12/13（谋略 266/286/321）反推；原 0.025
         stacks: 1,
         maxStacks: 5,
       },
@@ -7006,8 +7036,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       baseRate: 15,
       perRound: 5,
       strategyScaled: true,
-      growthRate: 0.075,
-      perRoundGrowthRate: 0.025,
+      growthRate: 0.093, // 2026-12-02 按 43 份战报 jn 比例反推（5 个司马懿，谋略 266–321）：原 0.075 低约 12%
+      perRoundGrowthRate: 0.031,
     },
   },
 
@@ -9422,6 +9452,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 1,
     targetMode: 'all',
     targetSide: 'ally',
+    // 「友军」不含施法者自身（2026-12-01 按正文统一修正）
+    excludeSelfTarget: true,
     tags: ['damage_boost'],
     output: [],
     // 准备阶段一次性：友军全体（a）策略增伤 40% 每回合 −1/6；（b）策略伤害浮动逐回合 6 档（包内真值）
@@ -10932,7 +10964,10 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     phase: 'prep',
     range: 5,
     triggerRate: 1,
-    targetMode: 'all',
+    // 「我军群体」= 随机 2 人（用户 2026-12-01：群体都是随机两个人，只有全体才是三个人）；
+    // instanceGuard 只对锁定的这 2 人生效（resolveInstanceGuard 按 lockedCommands 过滤）
+    targetMode: 'group',
+    groupCount: 2,
     targetSide: 'ally',
     tags: ['evasion', 'damage_reduce', 'damage_boost'],
     output: [],
@@ -11721,6 +11756,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     targetMode: 'group',
     groupCount: 2,
     targetSide: 'ally',
+    // 「友军群体」不含施法者自身（用户 2026-12-01：久战的携带者吃不到加成）
+    excludeSelfTarget: true,
     retainAfterDeath: true,
     tags: ['morale_boost', 'damage_boost'],
     output: [],
@@ -11844,7 +11881,9 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     phase: 'prep',
     range: 5,
     triggerRate: 1,
-    targetMode: 'all',
+    // 「我军群体 / 敌军群体」= 各随机 2 人（用户 2026-12-01 口径，旧口径取全体 3 人）
+    targetMode: 'group',
+    groupCount: 2,
     targetSide: 'ally',
     retainAfterDeath: true,
     tags: ['damage_boost'],
@@ -11884,6 +11923,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     onHurt: [
       {
         victim: 'enemy',
+        victimGroupCount: 2,
         rate: 0.6,
         damageKind: 'physical',
         applyTo: 'victim',
@@ -11904,6 +11944,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       },
       {
         victim: 'enemy',
+        victimGroupCount: 2,
         rate: 0.6,
         damageKind: 'strategy',
         applyTo: 'victim',

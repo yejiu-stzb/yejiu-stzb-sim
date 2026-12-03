@@ -796,6 +796,8 @@ export interface LockedCommand {
    * 缺省沿用 targets。
    */
   repeatTargets?: UnitState[];
+  /** onHurt `victimGroupCount`（知己知彼「敌军群体」）：准备阶段随机锁定的敌军 */
+  hurtVictims?: UnitState[];
   /** 二类指挥动态发动率当前值（未生效 +increment，生效重置为 base） */
   currentRate: number;
   /**
@@ -906,6 +908,13 @@ export interface CombatContext {
   troopOnce?: Set<string>;
   /** 受击 hook 重入保护：反击/引爆等二次 applyDamage 不再触发 onHurt（防盲侯循环） */
   resolvingHurtHooks?: boolean;
+  /**
+   * 属性升降触发段（举贤决机 onAttrChange）结算中：此时造成的伤害不触发「受到伤害后」钩子。
+   * 2026-11-30 实战详情核对（8505385 / 8403135 / 8424785）：普攻、不攻等伤害每次引出 1–2 轮缓师徐持，
+   * 举贤决机的几十下伤害一次也没有引出缓师。旧实现允许「属性下降 → 举贤 → 缓师 → 举贤」连一层，
+   * 第 1 回合举贤约 18 下（实战 5–15 下）。受击前减伤（before_damage）照常结算。
+   */
+  attrChangeDamageDepth?: number;
   /**
    * 延迟到指定回合开始的 output（当阳桥 / 正始之变）：发动时锁定目标存入，到点由
    * `triggerPendingRoundOutputs` 在回合开始（单位行动前）结算。可选字段：单元测试可省略。
@@ -1164,7 +1173,9 @@ export function triggerCommandSkills(ctx: CombatContext, unit: UnitState): void 
       // 增益型指挥（金匮要略：我军全体减伤；大赏三军：我军群体造成伤害提高）
       // 尊重战法 targetMode（all=全体 / group=群体2目标 / random_single=随机单体），缺省按 group
       const allyMode = resolveCombatTargetMode(skill.targetMode, 'group');
-      targets = skillTargets(ctx, unit, allies, skill.range, allyMode, skill.groupCount);
+      // 「友军」不含施法者自身（久战熟谋 / 悬权而动）：用 excludeSelfTarget 从候选池里去掉自己
+      const allyPool = skill.excludeSelfTarget ? allies.filter((u) => u.general.id !== unit.general.id) : allies;
+      targets = skillTargets(ctx, unit, allyPool, skill.range, allyMode, skill.groupCount);
     } else if (skill.targetSide === 'enemy') {
       // 对敌指挥（白楼独舞：前 3 回合敌军群体减伤）：按 targetMode 选敌军
       const enemyMode = resolveCombatTargetMode(skill.targetMode, 'all');
@@ -1245,11 +1256,18 @@ export function triggerCommandSkills(ctx: CombatContext, unit: UnitState): void 
       repeatTargets = skillTargets(ctx, unit, rrPool, skill.range, rrMode);
     }
 
+    // onHurt 只对「敌军群体」生效（知己知彼）：准备阶段随机锁定 N 名敌军
+    let hurtVictims: UnitState[] | undefined;
+    const hurtCfgs = skill.onHurt ? (Array.isArray(skill.onHurt) ? skill.onHurt : [skill.onHurt]) : [];
+    const hvCount = hurtCfgs.find((c) => c.victim === 'enemy' && c.victimGroupCount)?.victimGroupCount;
+    if (hvCount) hurtVictims = skillTargets(ctx, unit, enemies, skill.range, 'group', hvCount);
+
     ctx.lockedCommands.push({
       skill,
       casterId: unit.general.id,
       targets,
       repeatTargets,
+      hurtVictims,
       currentRate: 1,
       storedDamage,
     });
@@ -1430,7 +1448,12 @@ export function triggerOnAttrChange(
         morale,
       });
       if (!success) continue;
-      executeSkillOutputs(ctx, caster, l.skill, [target], rule.output);
+      ctx.attrChangeDamageDepth = (ctx.attrChangeDamageDepth ?? 0) + 1;
+      try {
+        executeSkillOutputs(ctx, caster, l.skill, [target], rule.output);
+      } finally {
+        ctx.attrChangeDamageDepth -= 1;
+      }
       if (!caster.alive) break;
     }
   }
@@ -2662,13 +2685,14 @@ function triggerStackBuff(
       if (cfg) {
         // 攻击 buff 按持有者攻击缩放；谋略 buff 按持有者谋略缩放
         const baseAttr = damageType === 'physical' ? caster.general.attack : caster.general.strategy;
-        const amount = Math.round(cfg.perStack + cfg.growthRate * (baseAttr - 80));
+        // 四舍五入保留一位小数（社区阈值表口径；实战详情 46.2 / 49.7）
+        const amount = Math.round((cfg.perStack + cfg.growthRate * (baseAttr - 80)) * 10) / 10;
         addStackLayer(ctx, actor, damageType === 'physical' ? 'attack_buff' : 'strategy_buff', amount, eff);
       }
     }
     // 两类伤害都 → 受击者叠防御（只对持有者友军生效）
     if (target.side === caster.side && eff.config.onDefense) {
-      const amount = Math.round(eff.config.onDefense.perStack + eff.config.onDefense.growthRate * (caster.general.defense - 80));
+      const amount = Math.round((eff.config.onDefense.perStack + eff.config.onDefense.growthRate * (caster.general.defense - 80)) * 10) / 10;
       addStackLayer(ctx, target, 'defense_buff', amount, eff);
     }
   }
@@ -3205,6 +3229,8 @@ function isNextActTickType(type: StatusType): boolean {
   return (NEXT_ACT_TICK_TYPES as readonly string[]).includes(type);
 }
 
+/** 本地补丁 2026-12-02：准备阶段「前 N 回合」状态留到第 N+1 回合携带者行动前（PREP_LINGER=0 关闭）。 */
+const PREP_LINGER = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PREP_LINGER !== '0';
 /** 是否属于第 2 组（跳过项须与 markStatusesOnActStart 一致：次数型增减伤 / 次数型分兵是消耗制，不算） */
 function isNextActTickStatus(s: Status): s is NextActTickStatus {
   if (!isNextActTickType(s.type)) return false;
@@ -3236,8 +3262,11 @@ function markStatusesOnActStart(ctx: CombatContext, unit: UnitState): ActEndCoun
   const marked: ActEndCountingStatus[] = [];
   // 第 0 步：第 2 组里「上一轮已到期」的状态（remaining 已减到 ≤0）在本次行动开始前移除。
   // 准备阶段施加（appliedRound=0）的仍由回合末 tickStatuses 递减，不在此处理。
+  // 本地补丁 2026-12-02（43 份详细战报核对）：准备阶段施加的第 2 组状态（神兵天降 / 大赏三军 / 金匮要略 /
+  // 反计之策…「前 3 回合」）在第 4 回合**携带者自己行动前**才移除，不是第 3 回合末——比携带者先手的单位
+  // 在第 4 回合仍吃得到。回合末 tickStatuses 只把它减到 0 留着，这里在携带者行动开始时清掉。PREP_LINGER=0 关闭。
   unit.statuses = unit.statuses.filter(
-    (s) => !(isNextActTickStatus(s) && s.appliedRound !== 0 && s.remaining <= 0)
+    (s) => !(isNextActTickStatus(s) && s.remaining <= 0 && (s.appliedRound !== 0 || PREP_LINGER))
   );
   for (const s of [...unit.statuses]) {
     if (s.type === 'evasion') continue; // 规避按层数，不递减
@@ -4493,6 +4522,9 @@ function resolveInstanceGuard(
       const skill = resolveSkill(ctx, id);
       const cfg = skill?.type === 'command' ? skill.instanceGuard : undefined;
       if (!skill || !cfg) continue;
+      // 七擒七纵「我军群体」：只护准备阶段锁定的目标（随机 2 人）；没锁定记录时按旧口径全队
+      const lock = ctx.lockedCommands.find((l) => l.skill.id === skill.id && l.casterId === caster.general.id);
+      if (lock && !lock.targets.some((t) => t.general.id === victim.general.id)) continue;
       ctx.instanceGuards ??= new Map();
       const key = `${caster.general.id}:${skill.id}`;
       const state = ctx.instanceGuards.get(key) ?? { used: 0, fired: false };
@@ -5829,6 +5861,9 @@ export function tickStatuses(ctx: CombatContext, units: UnitState[]): void {
       // split/insight/siege/sorcery/burning/panic/unrest/first_aid 都按 remaining 递减
       // （first_aid：Infinity 整场常驻恒不减；金匮要略前 3 回合到期移除）
       s.remaining -= 1;
+      // 准备阶段施加的第 2 组状态：减到 0 先留到携带者下次行动开始（见 markStatusesOnActStart 第 0 步）；
+      // 携带者整回合没行动的，下个回合末减到负数时再移除。
+      if (PREP_LINGER && isNextActTickStatus(s) && s.remaining === 0) continue;
       if (s.remaining <= 0) {
         unit.statuses = unit.statuses.filter((x) => x !== s);
         ctx.events.push({
@@ -6405,6 +6440,7 @@ function traitCtx(
   return {
     attackerTraits: source.general.secondaryTraits,
     attackerTroop: source.general.secondaryTroop,
+    attackerTroopType: source.general.troopType,
     targetTraits: target.general.secondaryTraits,
     targetTroop: target.general.secondaryTroop,
     targetHasStatus: has,
@@ -12396,7 +12432,7 @@ function matchOnHurtVictim(
   victim: UnitState
 ): boolean {
   if (cfg.victim === 'self') return caster.general.id === victim.general.id;
-  if (cfg.victim === 'ally') return caster.side === victim.side;
+  if (cfg.victim === 'ally') return caster.side === victim.side && !(cfg.excludeSelfVictim && caster.general.id === victim.general.id);
   if (cfg.victim === 'locked') {
     return ctx.lockedCommands.some(
       (l) =>
@@ -12405,7 +12441,12 @@ function matchOnHurtVictim(
         l.targets.some((t) => t.general.id === victim.general.id)
     );
   }
-  return caster.side !== victim.side;
+  if (caster.side === victim.side) return false;
+  if (cfg.victimGroupCount) {
+    const lock = ctx.lockedCommands.find((l) => l.skill.id === skill.id && l.casterId === caster.general.id);
+    if (lock?.hurtVictims) return lock.hurtVictims.some((t) => t.general.id === victim.general.id);
+  }
+  return true;
 }
 
 /** 受击触发率：可选谋略缩放 + 士气修正 */
@@ -12885,7 +12926,7 @@ export function applyDamage(
     triggerFirstAidOnHurt(ctx, target);
   }
   // 受击触发战法（盲侯/陷储/同仇/缓师）：在阵亡标记前判定，致死一击仍可反击
-  if (actual > 0) triggerOnHurt(ctx, target, source, damageType, damageSource);
+  if (actual > 0 && !ctx.attrChangeDamageDepth) triggerOnHurt(ctx, target, source, damageType, damageSource);
   // 宝物·受击叠层（不屈/破浪）与首次受击规避（避险）——纯状态变更，不产生二次伤害
   if (actual > 0) updateTreasureOnHurt(ctx, target);
   // 宝物「强固」/ 计险远近：本次扣兵后标记「本回合已用」（仅对本次真的吃到该减伤的伤害类型生效）

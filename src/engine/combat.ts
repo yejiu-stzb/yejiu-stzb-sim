@@ -5,6 +5,7 @@
  *   混乱：禁主动战法 + 普攻；被动/指挥仍正常判定
  *   胜利规则（斩首制）：一侧大营阵亡即失败（不再要求全灭）
  */
+import { cityBonus } from './formulas';
 import type { BattleConfig, BattleEvent, BattleReport, General, Skill, UnitState } from './types';
 import { Rng } from './rng';
 import { actUnit, triggerCommandSkills, triggerPassiveSkills, triggerDelayedOutputs, triggerPostDelayedRoundStartCommands, triggerPendingRoundOutputs, triggerRangeDecayPassives, triggerRoundEndCommands, triggerImperialDecrees, triggerRoundStartChance, triggerRoundEndChanceOutputs, tickStatuses, tickRoundStartStatuses, effectiveStat, grantSecondaryTroopStatuses, decayWoundedPool, type CombatContext } from './action';
@@ -347,7 +348,10 @@ export function runBattle(config: BattleConfig): BattleReport {
 
 function toUnitStates(generals: General[], side: 'my' | 'enemy', inert = false): UnitState[] {
   return generals.map((g) => ({
-    general: g,
+    // 【城池设施】本地批量口径：四维各 +CITY_BONUS（缺省 0；浏览器不读环境变量）。复制一份，不改调用方的 General
+    general: cityBonus() > 0
+      ? { ...g, attack: g.attack + cityBonus(), defense: g.defense + cityBonus(), strategy: g.strategy + cityBonus(), speed: g.speed + cityBonus() }
+      : g,
     side,
     troops: g.maxTroops,
     wounded: 0,

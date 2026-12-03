@@ -121,9 +121,10 @@ describe('「大幅」减伤的哨兵值（HUGE_MODIFIER_RATE = 1000%）', () =>
     expect(reduceRatesOf(SKILL_REGISTRY.xixiang_wugong!)).toEqual([HUGE_MODIFIER_RATE, HUGE_MODIFIER_RATE]);
     const xijiao = BAIJIA_SKILLS.bj_550032;
     expect(xijiao, '息交2 应已入库').toBeTruthy();
-    // 首段 0.4 = 「息交1」官方给了数字的物理减伤（const 20 + intel 50 ⇒ 40%），不走哨兵；
+    // 首段 0.36 = 「息交1」物理减伤：游戏内 Lv.10 文案「受到的攻击伤害降低 36.0%（受谋略属性影响）」
+    //  （用户 2026-12-01 截图；旧值 const 20 + intel 50 ⇒ 40%），不走哨兵；
     // 第二段 = 息交2（子战法 55103301，const 9000 的「大幅降低」）⇒ 哨兵
-    expect(reduceRatesOf(xijiao!)).toEqual([0.4, HUGE_MODIFIER_RATE]);
+    expect(reduceRatesOf(xijiao!)).toEqual([0.36, HUGE_MODIFIER_RATE]);
   });
 
   it('真实状态汇总路径：敌方 +200% 增伤 + 磐阵减伤 → 净倍率仍是下限 10%', () => {

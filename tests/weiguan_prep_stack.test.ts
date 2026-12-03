@@ -116,16 +116,16 @@ describe('卫瓘 × 延迟结算型一类指挥：预结算叠层', () => {
     const { core, enemies } = setup('h101', 'diling_huiguang');
     expect(layers(core, 'strategy_buff')).toBe(3);
     expect(layers(core, 'attack_buff')).toBe(0);
-    expect(effectiveStat(core, 'strategy')).toBe(242); // 146 + 32×3
-    // 神兵天降 take 值读施法者当下谋略：30 + 0.15×(242−80) = 54.3 → 0.54
+    expect(effectiveStat(core, 'strategy')).toBeCloseTo(241.7, 5); // 146 + 31.9×3
+    // 神兵天降 take 值读施法者当下谋略：30 + 0.15×(241.7−80) = 54.3 → 0.54
     expect(enemies.flatMap(takenRates)).toContain(0.54);
   });
 
   it('黄月英：prep 结算延迟效果前叠谋略 ×3', () => {
     const { core, enemies } = setup('h20', 'jiangxin_bujie');
     expect(layers(core, 'strategy_buff')).toBe(3);
-    expect(effectiveStat(core, 'strategy')).toBe(264); // 168 + 96
-    expect(enemies.flatMap(takenRates)).toContain(0.57); // 30 + 0.15×184 = 57.6
+    expect(effectiveStat(core, 'strategy')).toBeCloseTo(263.7, 5); // 168 + 31.9×3
+    expect(enemies.flatMap(takenRates)).toContain(0.57); // 30 + 0.15×183.7 = 57.6
   });
 
   it('吕蒙回归：白衣 strategy_damage 仍叠谋略 ×3，预存伤害不变', () => {

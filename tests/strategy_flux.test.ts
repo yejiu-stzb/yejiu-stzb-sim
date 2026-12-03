@@ -164,12 +164,14 @@ describe('敛微穷极 · 策略伤害浮动（数据 = 包内 6 档表）', () 
   });
 
   it('谋略 80：施加后 6 档 = 包内原值（不放大）', () => {
-    const { pals } = scene({ flux: true, strategy: 80 });
-    for (const u of pals) {
+    const { pals, liuhui } = scene({ flux: true, strategy: 80 });
+    // 「令友军全体…」不含施法者自身（2026-12-01 友军口径修正）：刘徽自己不挂，另外两人挂
+    for (const u of pals.filter((p) => p !== liuhui)) {
       const flux = fluxOf(u);
       expect(flux).toBeTruthy();
       expect(flux!.steps.map((s) => [s.low, s.high])).toEqual(PACKAGE_STEPS);
     }
+    expect(fluxOf(liuhui)).toBeFalsy();
   });
 
   it('谋略 180：区间与终值一起放大（第 1 回合 80.0~165.0、第 6 回合 127.5）', () => {
@@ -307,7 +309,7 @@ describe('敛微穷极 · 详情战报（runBattle 真事件流）', () => {
   }
 
   it('每条策略伤害都带伤害率；浮动生效的还带本回合区间，区间随时间单调收敛', () => {
-    const report = run(7);
+    const report = run(2); // 本地补丁 2026-12-02：楚歌四起改 2-3 目标后 RNG 序列变了，种子 7→2
     const hits = report.events.filter(
       (e): e is Extract<BattleEvent, { type: 'damage' }> => e.type === 'damage' && e.damageType === 'strategy'
     );

@@ -447,10 +447,10 @@ describe('指挥阶段时序联动：卫瓘持节镇西 × 吕蒙白衣渡江 ×
     // 白衣渡江伤害全体(3目标) → 对每个目标结算前触发持节镇西「造成策略伤害前」→ 吕蒙叠 3 层谋略
     const layers = lvmeng.statuses.filter((s) => s.type === 'strategy_buff' && s.sourceSkillId === 'chijie_zhenxi');
     expect(layers.length).toBe(3);
-    // 每层按卫瓘谋略(146)缩放：round(22 + 0.15×(146-80)) = 32
-    expect(layers.reduce((a, s) => a + ('amount' in s ? s.amount : 0), 0)).toBe(3 * 32);
+    // 每层按卫瓘谋略(146)缩放：22 + 0.15×(146-80) = 31.9（保留一位小数）
+    expect(layers.reduce((a, s) => a + ('amount' in s ? s.amount : 0), 0)).toBeCloseTo(3 * 31.9, 5);
 
-    // 神兵/大赏读生效谋略（197+96=293）：roundRate(30+0.15×(293-80))=61.95 → 八舍九入 62 → 0.62
+    // 神兵/大赏读生效谋略（197+95.7=292.7）：roundRate(30+0.15×(292.7-80))=61.9 → 八舍九入 62 → 0.62
     const boost = (u: UnitState) =>
       u.statuses.filter((s) => s.type === 'damage_boost').reduce((a, s) => a + ('rate' in s ? s.rate : 0), 0);
     // 神兵天降 range 4：卫瓘在场时吕蒙压缩为中军位，e1/e2/e3 均可能入距；群体随机 2 目标

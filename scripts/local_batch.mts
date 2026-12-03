@@ -14,6 +14,11 @@ if (!file || !names) {
   process.exit(1);
 }
 const runs = Number(runsArg ?? 600);
+// 真实战报校准（2026-11-28）：缺省恢复倍率 ×2（CAL_HEAL=1 关掉，回到未校准口径）
+process.env.CAL_HEAL ??= '2';
+// 城池设施：四维各 +20（用户 2026-12-01 确认）；CITY_BONUS=0 关掉
+process.env.CITY_BONUS ??= '20';
+console.log(`校准：恢复倍率 ×${process.env.CAL_HEAL}${process.env.CAL_DMG ? `，伤害倍率 ×${process.env.CAL_DMG}` : ''}`);
 // 觉醒 15 级：缺省 = 双方全部典藏 15 级（用户 2026-11-09 口径）；AWAKEN=none 按 10 级；也可给逗号分隔的战法 id
 import { AWAKEN15_OPS } from '../src/data/awakened15';
 const awakenEnv = process.env.AWAKEN ?? 'all';
@@ -38,6 +43,19 @@ if (process.env.SHIJI_OFF) {
     !(off.includes('boost') && o.targetSide === 'ally') && !(off.includes('reduce') && o.targetSide === 'enemy'));
   if (off.includes('insight')) delete sk.onHurt;
   console.log('始计消融：关掉 ' + off.join(','));
+}
+// 战法等级敏感性（2026-11-27）：SKILL_SET="战法id:路径=值,…" 直接改战法数值（路径用点分，数组下标写数字），
+// 配合 AWAKEN=<除该战法外的列表> 模拟「这张典藏没觉醒 / 只有 8 级」。
+if (process.env.SKILL_SET) {
+  for (const item of process.env.SKILL_SET.split(',')) {
+    const [lhs, val] = item.split('=');
+    const [sid, path] = lhs.split(':');
+    const keys = path.split('.');
+    let o: any = (SKILL_REGISTRY as any)[sid];
+    for (const k of keys.slice(0, -1)) o = o[k];
+    o[keys[keys.length - 1]] = Number(val);
+    console.log(`战法数值覆盖：${sid}.${path} = ${val}`);
+  }
 }
 const presets: Preset[] = JSON.parse(readFileSync(file, 'utf8'));
 const POS = ['大营', '中军', '前锋'] as const;

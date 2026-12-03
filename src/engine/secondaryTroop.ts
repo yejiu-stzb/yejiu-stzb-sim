@@ -498,6 +498,8 @@ export interface TraitCombatContext {
   attackerTraits?: GeneralTrait[];
   /** 施法者二级兵种（专属特性判定） */
   attackerTroop?: SecondaryTroopType;
+  /** 施法者基础兵种（勇毅只减弓兵、步兵的策略伤害）；缺省按二级兵种兵系推断，再缺省视为满足 */
+  attackerTroopType?: 'cavalry' | 'infantry' | 'archer';
   /** 受击者已学通用特性 */
   targetTraits?: GeneralTrait[];
   /** 受击者二级兵种 */
@@ -589,7 +591,12 @@ export function traitCombatModifiers(x: TraitCombatContext): TraitModifiers {
   if (tt.includes('迂回')) reduce += 0.08;
   if (tt.includes('出奇') && x.round === 1) reduce += 0.6;
   if (tt.includes('难测') && x.isBasicOrPursuit) reduce += 0.25;
-  if (tt.includes('勇毅') && x.damageType === 'strategy') reduce += 0.15;
+  // 勇毅：「受到弓兵和步兵的策略伤害降低 15%」——骑兵打过来不减。
+  // 2026-12-02 修正（43 份详细战报核对：轻骑荀彧打勇毅司马懿/司马炎时战报无此减伤，之前不分兵种都减）
+  if (tt.includes('勇毅') && x.damageType === 'strategy') {
+    const fam = x.attackerTroopType ?? (x.attackerTroop ? ({ 弓兵系: 'archer', 步兵系: 'infantry', 骑兵系: 'cavalry' } as const)[SECONDARY_TROOPS[x.attackerTroop].family] : undefined);
+    if (fam !== 'cavalry') reduce += 0.15;
+  }
 
   // ── 受击者二级兵种（包内特性表）──
   const tfx = x.targetTroop ? SECONDARY_TROOPS[x.targetTroop] : undefined;
