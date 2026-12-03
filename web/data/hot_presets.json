@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-27.yejiu1",
+  "version": "2026-12-03.yejiu2",
   "entries": [
     {
       "id": "hot-yj-测敌02",
@@ -1485,6 +1485,94 @@
           ],
           "treasure": {
             "treasureId": 1129
+          }
+        }
+      ]
+    },
+    {
+      "id": "hot-yj-pangtong",
+      "name": "野韭·庞统 三术火烧",
+      "side": "red",
+      "slots": [
+        {
+          "heroId": "h477",
+          "extraSkillIds": [
+            "sanshu_qimou",
+            "huoshaolianying"
+          ],
+          "freePoints": {
+            "attack": 0,
+            "defense": 0,
+            "strategy": 50,
+            "speed": 0
+          },
+          "redness": 0,
+          "level": 50,
+          "secondaryTroop": "弩兵",
+          "secondaryTraits": [
+            "地利",
+            "迂回"
+          ],
+          "treasure": {
+            "treasureId": 1051,
+            "affix": {
+              "name": "筹算",
+              "value": 10
+            }
+          }
+        },
+        {
+          "heroId": "h703",
+          "extraSkillIds": [
+            "zhengshi_zhibian",
+            "zhiji_zhibi"
+          ],
+          "freePoints": {
+            "attack": 0,
+            "defense": 0,
+            "strategy": 80,
+            "speed": 0
+          },
+          "redness": 3,
+          "level": 50,
+          "secondaryTroop": "禁卫",
+          "secondaryTraits": [
+            "守备",
+            "勇毅"
+          ],
+          "treasure": {
+            "treasureId": 1048,
+            "affix": {
+              "name": "坚忍",
+              "value": 15
+            }
+          }
+        },
+        {
+          "heroId": "h841",
+          "extraSkillIds": [
+            "leishi_yingji",
+            "wuxin_lianzhan"
+          ],
+          "freePoints": {
+            "attack": 0,
+            "defense": 0,
+            "strategy": 80,
+            "speed": 0
+          },
+          "redness": 3,
+          "level": 50,
+          "secondaryTroop": "轻骑兵",
+          "secondaryTraits": [
+            "扰后",
+            "挫锐"
+          ],
+          "treasure": {
+            "treasureId": 1057,
+            "affix": {
+              "name": "筹算",
+              "value": 10
+            }
           }
         }
       ]

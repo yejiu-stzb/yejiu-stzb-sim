@@ -23,7 +23,7 @@ const POS: General['position'][] = ['大营', '中军', '前锋'];
 const RUNS: Record<ChallengeKind, number> = { hot: 300, yejiu: 600 };
 const TITLE: Record<ChallengeKind, string> = { hot: '挑战热门 · 2026-11 主流 14 队', yejiu: '挑战野韭 · 作者实战阵容（50 级）' };
 
-/** 对手清单：热门 = 内置主流对手池（hot-yj-主流…/测敌…），野韭 = 「野韭·」开头的三套 */
+/** 对手清单：热门 = 内置主流对手池（hot-yj-主流…/测敌…），野韭 = 「野韭·」开头的几套（2026-12-03 起 4 套，含庞统队） */
 export function challengeOpponents(kind: ChallengeKind): TeamPreset[] {
   const hot = loadHotPresets().filter((p) => p.id.startsWith('hot-yj-'));
   return kind === 'yejiu' ? hot.filter((p) => p.name.startsWith('野韭·')) : hot.filter((p) => p.name.startsWith('主流·'));

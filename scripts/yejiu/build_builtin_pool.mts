@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { presetToViewCfg } from '../../web/opponentPool';
 import { normalizeSlot, type TeamPreset } from '../../web/presetStore';
 
-const VERSION = '2026-11-27.yejiu1';
+const VERSION = '2026-12-03.yejiu2';
 const POOL = JSON.parse(readFileSync('presets/yejiu-main-pool.json', 'utf8')) as { name: string; slots: any[] }[];
 
 // 预设名 ≤ 20 字：按对手池代号起短名
@@ -22,6 +22,8 @@ const EXAMPLE: Record<string, { id: string; name: string }> = {
   '示例 甘宁【疾风汜水】 刘秀【敛众始计】 司马炎【垒实正始】': { id: 'hot-yj-liuxiu-orig', name: '野韭·刘秀 敛众始计' },
   '示例 甘宁【疾风汜水】 刘秀【始计七擒】 司马炎【垒实正始】': { id: 'hot-yj-liuxiu-qiqin', name: '野韭·刘秀 始计七擒' },
   '示例 荀彧【河内众谋】 司马懿【久战鼎足】 诸葛亮【战必七擒】': { id: 'hot-yj-simayi', name: '野韭·司马懿 战必七擒' },
+  // 2026-12-03 新增：19 支真实对手（真实面板）测试池里，不带鼎足的庞统队最优搭配
+  '示例 庞统【三术火烧】 司马炎【正始知己】 刘秀【垒实无心】': { id: 'hot-yj-pangtong', name: '野韭·庞统 三术火烧' },
 };
 
 const hotNew: any[] = [];

@@ -1653,5 +1653,103 @@
         }
       }
     ]
+  },
+  {
+    "name": "示例 庞统【三术火烧】 司马炎【正始知己】 刘秀【垒实无心】",
+    "slots": [
+      {
+        "heroId": "h477",
+        "extraSkillIds": [
+          "sanshu_qimou",
+          "huoshaolianying"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 50,
+          "speed": 0
+        },
+        "redness": 0,
+        "level": 50,
+        "secondaryTroop": "弩兵",
+        "secondaryTraits": [
+          "地利",
+          "迂回"
+        ],
+        "treasure": {
+          "treasureId": 1051,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106001",
+          "value": 0.5
+        }
+      },
+      {
+        "heroId": "h703",
+        "extraSkillIds": [
+          "zhengshi_zhibian",
+          "zhiji_zhibi"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 80,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 50,
+        "secondaryTroop": "禁卫",
+        "secondaryTraits": [
+          "守备",
+          "勇毅"
+        ],
+        "treasure": {
+          "treasureId": 1048,
+          "affix": {
+            "name": "坚忍",
+            "value": 15
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      },
+      {
+        "heroId": "h841",
+        "extraSkillIds": [
+          "leishi_yingji",
+          "wuxin_lianzhan"
+        ],
+        "freePoints": {
+          "attack": 0,
+          "defense": 0,
+          "strategy": 80,
+          "speed": 0
+        },
+        "redness": 3,
+        "level": 50,
+        "secondaryTroop": "轻骑兵",
+        "secondaryTraits": [
+          "扰后",
+          "挫锐"
+        ],
+        "treasure": {
+          "treasureId": 1057,
+          "affix": {
+            "name": "筹算",
+            "value": 10
+          }
+        },
+        "chenshou": {
+          "featureId": "cs_106012",
+          "value": 7
+        }
+      }
+    ]
   }
 ]
