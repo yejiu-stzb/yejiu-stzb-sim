@@ -3,7 +3,7 @@ import { buildGeneralForSlot } from '../../web/deputy';
 import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-process.env.CAL_HEAL ??= '2'; process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
 await (initHeroDB as any)?.();
 const P = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const a = P.find((p: any) => p.name === process.argv[3]), b = P.find((p: any) => p.name.startsWith(process.argv[4]));

@@ -3221,6 +3221,8 @@ const NEXT_ACT_TICK_TYPES = [
   'attack_buff', 'defense_buff', 'strategy_buff', 'speed_buff',
   'damage_boost', 'damage_reduce', 'heal_boost', 'ignore_def',
   'combo', 'split',
+  // 本地补丁 2026-12-10：围困按实战（99 场详情）——持续 1 回合挡到目标第 2 次行动前、2 回合挡到第 3 次行动前
+  'siege',
 ] as const;
 type NextActTickStatus = Extract<Status, { type: (typeof NEXT_ACT_TICK_TYPES)[number] }>;
 
@@ -3443,7 +3445,7 @@ export function actUnit(ctx: CombatContext, unit: UnitState): void {
     }
     // ② 每回合重复段（roundStartRepeat）
     const rs = passive.roundStartRepeat;
-    if (!rs) continue;
+    if (!rs || rs.atRoundStart) continue; // atRoundStart 段已在回合前准备阶段结算（runRoundStartRepeats）
     if (rs.startRound != null && ctx.currentRound < rs.startRound) continue;
     if (rs.endRound != null && ctx.currentRound > rs.endRound) continue;
     if (rs.oddRounds && ctx.currentRound % 2 === 0) continue;
@@ -3968,6 +3970,16 @@ function inflictStatusCore(
   // 由 dealDotDamage 回退为触发时实时结算
   const DOT_TYPES: StatusType[] = ['sorcery', 'burning', 'panic', 'unrest', 'curse', 'ignite'];
   if (DOT_TYPES.includes(type)) {
+    // 本地补丁 2026-12-10：同一施法者同一战法的同名持续伤害不叠加、不刷新（99 场详情：密谋定蜀 176 次跳伤
+    // 零重复，河内世泽/匠心不竭/风声鹤唳/火烧连营同样零重复；连发时第二次对已中者不再施加）
+    if (
+      casterId &&
+      target.statuses.some(
+        (s) => s.type === type && s.sourceSkillId === sourceSkillId && ('sourceUnitId' in s ? s.sourceUnitId : undefined) === casterId
+      )
+    ) {
+      return;
+    }
     const caster = casterId ? castUnit(ctx, casterId) : undefined;
     let stored: DotStoredDamage | undefined;
     let appliedCreate: CreateStatus = create;
@@ -4357,6 +4369,31 @@ function inflictStatusCore(
     // 与数值无关。增伤（正值）仍按上游「数值取较高」。DEBUFF_HIGHER=1 可切回旧口径做对照。
     if (localFlag('DEBUFF_HIGHER') !== '1' && isBoost && incomingVal < 0 && curVal < 0) {
       ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: sameType.type, sourceSkillType, detail: '降伤冲突（先施加者生效），未生效' });
+      return;
+    }
+    // 本地补丁 2026-12-03（详细战报 ja 核对，11/11 次）：已有**叠层型**增伤（乘间击隙 15/30/45）在身时，
+    // 后到的**次数型**同类增伤（始计「下一次攻击伤害提高 53%」）整条不生效、叠层保留，与数值高低无关；
+    // 旧实现按「数值取较高」让始计覆盖并随次数一起消耗掉乘间层，乘间增伤整场几乎为 0。
+    if (
+      isBoost && incomingVal > 0 && curVal > 0 &&
+      sameType.type === 'damage_boost' && sameType.stacks != null &&
+      create.type === 'damage_boost' && create.charges != null
+    ) {
+      ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: sameType.type, sourceSkillType, detail: '增伤冲突（已有叠层增伤），未生效' });
+      return;
+    }
+    // 本地补丁 2026-12-06：主动战法的**次数型**（靖边 2 次）与**回合型**（鼎足 2 回合）增伤冲突时，整条取较高；
+    // 不能只换数值，否则次数 / 持续会混到胜者身上（靖边变成 64% 永久，或鼎足只剩 1 次）。
+    if (
+      sourceSkillType === 'active' && incomingVal > 0 && curVal > 0 &&
+      sameType.type === 'damage_boost' && create.type === 'damage_boost' &&
+      (sameType.charges != null) !== (create.charges != null)
+    ) {
+      ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: sameType.type, sourceSkillType, detail: `增伤冲突，数值取较高 ${Math.max(incomingVal, curVal)}` });
+      if (incomingVal > curVal) {
+        target.statuses = target.statuses.filter((s) => s !== sameType);
+        pushStatus(ctx, target, create, sourceSkillType, sourceSkillId, casterId);
+      }
       return;
     }
     // 增益（或同号属性类）：数值替换取较高，持续取较长
@@ -6036,6 +6073,21 @@ function readyRoundStartRepeat(
  *    （整场只打 10%，用户 2026-10-19 报障）；延后结算仍覆盖第 3 回合的全部行动。
  */
 function runRoundStartRepeats(ctx: CombatContext, afterDelayed: boolean): void {
+  // 被动 roundStartRepeat 标 atRoundStart：回合前准备阶段对自身结算（步步为营等「每回合开始时额外叠加一次」）
+  if (!afterDelayed) {
+    for (const unit of [...ctx.myTeam, ...ctx.enemyTeam]) {
+      if (!unit.alive) continue;
+      for (const id of unit.general.passiveSkillIds) {
+        const passive = resolveSkill(ctx, id);
+        if (passive?.type !== 'passive') continue;
+        const rs = passive.roundStartRepeat;
+        if (!rs?.atRoundStart) continue;
+        if (rs.startRound != null && ctx.currentRound < rs.startRound) continue;
+        if (rs.endRound != null && ctx.currentRound > rs.endRound) continue;
+        executeSkillOutputs(ctx, unit, passive, [unit], rs.output);
+      }
+    }
+  }
   for (const locked of ctx.lockedCommands) {
     const ready = readyRoundStartRepeat(ctx, locked);
     if (!ready) continue;
@@ -6244,6 +6296,10 @@ export function consumeEvasion(
   }
   const ev = getStatus(target, 'evasion');
   if (ev && ev.stacks > 0) {
+    // 本地补丁 2026-12-03（详细战报核对 19 次同一下同时触发）：七擒七纵的判定**先于**层数式规避——
+    // 七擒先掷（照样计 1 次、可能满 7 次出惩罚），随后规避层**无论七擒成败都会被消耗**（七擒挡下时规避白耗）。
+    // 旧实现先吃规避层直接 return，七擒这一下既不判定也不计次。
+    if (attacker && attacker.side !== target.side) resolveInstanceGuard(ctx, target, 'damage');
     ev.stacks -= 1;
     if (ev.stacks <= 0) {
       target.statuses = target.statuses.filter((s) => s !== ev);
@@ -12271,7 +12327,9 @@ function triggerOnHurt(
   source?: UnitState,
   damageType?: DamageType,
   damageSource?: 'basic' | 'skill',
-  timing: 'before_damage' | 'after_damage' = 'after_damage'
+  timing: 'before_damage' | 'after_damage' = 'after_damage',
+  /** 本地补丁 2026-12-10：'taunt' 只跑带「来源挑衅自己时恢复」的战法（以诱待来），'rest' 跳过它们 */
+  tauntPass?: 'taunt' | 'rest'
 ): { thisHitReduce: number; evasionBlocked: boolean } {
   const none = { thisHitReduce: 0, evasionBlocked: false };
   if (ctx.resolvingHurtHooks) return none;
@@ -12290,6 +12348,10 @@ function triggerOnHurt(
         if (!passesCasterPosition(skill, caster)) continue; // 站位条件（潜谋远计：仅前锋/中军生效）
         if (!caster.alive && !skill.retainAfterDeath) continue;
         const cfgs = Array.isArray(skill.onHurt) ? skill.onHurt : [skill.onHurt];
+        if (tauntPass) {
+          const isTauntHeal = cfgs.some((c) => c.onlyIfSourceTauntsVictim);
+          if ((tauntPass === 'taunt') !== isTauntHeal) continue;
+        }
         for (const cfg of cfgs) {
           const hookTiming = cfg.timing ?? 'after_damage';
           if (hookTiming !== timing) continue;
@@ -12921,12 +12983,14 @@ export function applyDamage(
   triggerSorceryMarkOnHurt(ctx, target);
   // 受击判定（举义诛暴）：实际扣兵后逐个标记掷 50% 判控制（纯状态变更，不产生二次伤害，无需防重入）
   if (actual > 0) triggerHurtControlMark(ctx, target);
+  // 本地补丁 2026-12-10：实战（99 场详情）同一下受击，以诱待来回血一律先于皇裔流离/金匮要略结算（50:0）
+  if (actual > 0 && !ctx.attrChangeDamageDepth) triggerOnHurt(ctx, target, source, damageType, damageSource, 'after_damage', 'taunt');
   // 持续型急救：仅非致死（扣兵后仍有兵力）可触发；兵力归零立即阵亡，不得复活
   if (!lethal && target.alive && target.troops > 0) {
     triggerFirstAidOnHurt(ctx, target);
   }
   // 受击触发战法（盲侯/陷储/同仇/缓师）：在阵亡标记前判定，致死一击仍可反击
-  if (actual > 0 && !ctx.attrChangeDamageDepth) triggerOnHurt(ctx, target, source, damageType, damageSource);
+  if (actual > 0 && !ctx.attrChangeDamageDepth) triggerOnHurt(ctx, target, source, damageType, damageSource, 'after_damage', 'rest');
   // 宝物·受击叠层（不屈/破浪）与首次受击规避（避险）——纯状态变更，不产生二次伤害
   if (actual > 0) updateTreasureOnHurt(ctx, target);
   // 宝物「强固」/ 计险远近：本次扣兵后标记「本回合已用」（仅对本次真的吃到该减伤的伤害类型生效）

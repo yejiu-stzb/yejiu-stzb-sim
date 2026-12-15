@@ -96,7 +96,8 @@ function guangwuDispatch(): SkillOutput {
               kind: 'strategy_damage',
               rate: 148,
               strategyScaled: true,
-              growthRate: 1.35,
+              // 本地补丁 2026-12-10：99 场详情逐下对拍，三个子战法伤害的谋略成长只有包表 intel/200 的约 1/3 → intel/600
+              growthRate: 0.45,
             },
             { kind: 'inflict_status', status: { type: 'confusion', duration: 1 } },
           ],
@@ -115,7 +116,7 @@ function guangwuDispatch(): SkillOutput {
               kind: 'strategy_damage',
               rate: 92.2,
               strategyScaled: true,
-              growthRate: 0.89,
+              growthRate: 0.3,
             },
             {
               kind: 'inflict_status',
@@ -137,7 +138,7 @@ function guangwuDispatch(): SkillOutput {
               kind: 'strategy_damage',
               rate: 230,
               strategyScaled: true,
-              growthRate: 2.25,
+              growthRate: 0.75,
             },
             { kind: 'inflict_status', status: { type: 'siege', duration: 1 } },
           ],
@@ -475,10 +476,13 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     type: 'passive',
     range: 1,
     triggerRate: 1,
-    timing: 'round_start',
+    timing: 'battle_start',
     targetMode: 'self',
     tags: ['damage_reduce'],
+    // 本地补丁 2026-12-03（详细战报 ja 核对：准备阶段即挂 1 层，第 1 回合 2 层、第 2 回合 3 层…）：
+    // 官方「使自身…X%，此效果每回合开始时额外叠加一次」= 开战 1 层 + 每回合 +1 层；旧实现只有每回合 +1，整场少 1 层。
     output: [{ kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.11, duration: 999, stack: true } }],
+    roundStartRepeat: { atRoundStart: true, output: [{ kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.11, duration: 999, stack: true } }] },
   },
   /** 青囊秘要（B 被动）：战斗中每回合都会恢复一定兵力（恢复率 150%，固定倍率，不受谋略） */
   qingnang_miyao: {
@@ -2127,10 +2131,13 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     type: 'passive',
     range: 1,
     triggerRate: 1,
-    timing: 'round_start',
+    timing: 'battle_start',
     targetMode: 'self',
     tags: ['damage_boost'],
+    // 本地补丁 2026-12-03（详细战报 ja 核对：准备阶段即挂 1 层，第 1 回合 2 层、第 2 回合 3 层…）：
+    // 官方「使自身…X%，此效果每回合开始时额外叠加一次」= 开战 1 层 + 每回合 +1 层；旧实现只有每回合 +1，整场少 1 层。
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'physical', rate: 0.1, duration: 999, direction: 'caused', stack: true }, target: 'self' }],
+    roundStartRepeat: { atRoundStart: true, output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'physical', rate: 0.1, duration: 999, direction: 'caused', stack: true }, target: 'self' }] },
   },
   /** 擅兵不寡（A 被动·round_start）：每回合恢复兵力（180%，30% 额外 300% 近似为必恢复） */
   shanbing_bugua: {
@@ -2151,10 +2158,13 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     type: 'passive',
     range: 1,
     triggerRate: 1,
-    timing: 'round_start',
+    timing: 'battle_start',
     targetMode: 'self',
     tags: ['damage_boost'],
+    // 本地补丁 2026-12-03（详细战报 ja 核对：准备阶段即挂 1 层，第 1 回合 2 层、第 2 回合 3 层…）：
+    // 官方「使自身…X%，此效果每回合开始时额外叠加一次」= 开战 1 层 + 每回合 +1 层；旧实现只有每回合 +1，整场少 1 层。
     output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'strategy', rate: 0.11, duration: 999, direction: 'caused', stack: true }, target: 'self' }],
+    roundStartRepeat: { atRoundStart: true, output: [{ kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'strategy', rate: 0.11, duration: 999, direction: 'caused', stack: true }, target: 'self' }] },
   },
   /** 百战精兵（B 被动·battle_start）：使自身攻击、防御、谋略、速度属性全部提高 32 */
   baizhan_jingbing: {
@@ -10494,7 +10504,12 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       // ③ 进行攻击和策略攻击时的伤害提高 17%（受谋略，成长率未确认 → 留空基值）持续 2 回合
       {
         kind: 'inflict_status',
-        status: { type: 'damage_boost', rate: 0.17, duration: 2, direction: 'caused', strategyScaled: true, growthRate: 0.125 },
+        // 本地补丁 2026-12-06：包内效果 531（攻击）+ 533（谋略）是两条，战报 ja 也分两行；攻击那条与靖边（531，主动）冲突
+        status: { type: 'damage_boost', rate: 0.17, duration: 2, direction: 'caused', damageType: 'physical', strategyScaled: true, growthRate: 0.125 },
+      },
+      {
+        kind: 'inflict_status',
+        status: { type: 'damage_boost', rate: 0.17, duration: 2, direction: 'caused', damageType: 'strategy', strategyScaled: true, growthRate: 0.125 },
       },
     ],
   },

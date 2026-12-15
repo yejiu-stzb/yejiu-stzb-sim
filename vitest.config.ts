@@ -13,6 +13,8 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
+    // 单测按原始公式（不带默认校准），golden 快照才稳定
+    env: { CAL_DMG: '1', CAL_HEAL: '1' },
     exclude: [
       '**/node_modules/**',
       '**/dist/**',

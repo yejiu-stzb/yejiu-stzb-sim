@@ -10,7 +10,7 @@ import { buildGeneralForSlot } from '../../web/deputy';
 import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-process.env.CAL_HEAL ??= '2'; process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
 await (initHeroDB as any)?.();
 const [file, namesFile, nArg, detail] = process.argv.slice(2); const N = Number(nArg ?? 200);
 const presets: any[] = JSON.parse(readFileSync(file, 'utf8'));

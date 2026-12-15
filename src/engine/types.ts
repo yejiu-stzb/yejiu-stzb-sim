@@ -2145,6 +2145,12 @@ export interface PassiveSkill extends BaseSkill {
      * 做成运行时条件，而不是写死回合窗口（攻击距离经 `target.attackRangeOf` 求和后再判）。
      */
     requireAttackRangeAtMost?: number;
+    /**
+     * 仅被动战法用：在**回合前准备阶段**（所有单位行动前）对自身结算，而不是等携带者行动时。
+     * 本地补丁 2026-12-03：详细战报里步步为营 / 愈战愈勇 / 深谋远虑的叠层出现在回合开头、首个行动之前，
+     * 慢速携带者在本回合先挨的打也已经吃到新的一层。
+     */
+    atRoundStart?: boolean;
   };
   /**
    * 自身造成攻击伤害叠层（恃强淬锋 +3.4%/层）。

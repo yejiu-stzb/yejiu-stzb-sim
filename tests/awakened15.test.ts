@@ -33,8 +33,8 @@ describe('典藏 15 级', () => {
     expect(S('heneishize').triggerRate).toBeCloseTo(0.4056, 3);
   });
 
-  it('几率封顶：单骑救主 100%、七擒七纵 63.9%', () => {
+  it('几率封顶：单骑救主 100%、七擒七纵 62.5%（2026-12-03 战报实测）', () => {
     expect(S('danqijiuzhu').onHurt.rate).toBe(1);
-    expect(S('qiqin_qizong').instanceGuard.rate).toBeCloseTo(0.639, 3);
+    expect(S('qiqin_qizong').instanceGuard.rate).toBeCloseTo(0.625, 3);
   });
 });

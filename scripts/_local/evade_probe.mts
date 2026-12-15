@@ -5,7 +5,7 @@ import { buildGeneralForSlot } from '../../web/deputy';
 import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-process.env.CAL_HEAL ??= '2';
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
 await initHeroDB?.();
 const [file, names, n, ens] = process.argv.slice(2);
 const N = Number(n ?? 200);

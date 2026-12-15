@@ -14,7 +14,7 @@ import { SKILL_REGISTRY } from '../../src/data/skills';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
 import { freePointBudget } from '../../web/heroes';
 
-process.env.CAL_HEAL ??= '2';
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
 await initHeroDB?.();
 const [presetFile, namesFile, runsArg, realFile] = process.argv.slice(2);
 const runs = Number(runsArg ?? 40);

@@ -72,8 +72,9 @@ describe('指挥/被动管线（T7）', () => {
     const passivePhase = eventsOf(report, 'unit_act_start').filter(
       (e) => 'phase' in e && e.phase === 'passive_skill' && e.unitId === 'sunquan'
     );
-    // 被动已改为武将行动阶段触发（不在准备阶段）：8 回合 × 2 个被动
-    expect(passivePhase.length).toBe(16); // 8 回合 × 2 个被动
+    // 青囊密要：武将行动阶段触发 8 次；步步为营（2026-12-03 战报核对）改为开战挂 1 层 +
+    // 每回合开始叠层（roundStartRepeat.atRoundStart，不走行动阶段 passive_skill），只记准备阶段 1 次
+    expect(passivePhase.length).toBe(9); // 8（青囊）+ 1（步步为营开战）
   });
 
   it('青囊密要在受伤后能恢复兵力', () => {

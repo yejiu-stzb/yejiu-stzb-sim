@@ -218,15 +218,22 @@ export function cityBonus(): number {
   return (cityCache = Number.isFinite(v) && v > 0 ? v : 0);
 }
 
+/**
+ * 默认校准（2026-12-14，网页与脚本共用；环境变量 CAL_DMG / CAL_HEAL 仍可覆盖，单测固定为 1）：
+ * 712 场真实主力战报回放（双方按战报阵容、面板四维、开战兵力，各 100 场），伤害 ×1.1、恢复 ×2：
+ * Brier 0.402 → 0.393（奇偶两半都变好 0.386→0.384 / 0.420→0.404），预测平局 112 → 100 场（实战 92）。
+ * 只调恢复会让平局更多、只调伤害会让负场更多，两者一起最贴近实战。
+ */
+export const CAL_DEFAULT = { dmg: 1.1, heal: 2 } as const;
 let calCache: { dmg: number; heal: number } | undefined;
 function cal(): { dmg: number; heal: number } {
   if (calCache) return calCache;
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  const f = (name: string) => {
+  const f = (name: string, dflt: number) => {
     const v = Number(env?.[name]);
-    return Number.isFinite(v) && v > 0 ? v : 1;
+    return Number.isFinite(v) && v > 0 ? v : dflt;
   };
-  return (calCache = { dmg: f('CAL_DMG'), heal: f('CAL_HEAL') });
+  return (calCache = { dmg: f('CAL_DMG', CAL_DEFAULT.dmg), heal: f('CAL_HEAL', CAL_DEFAULT.heal) });
 }
 
 /**

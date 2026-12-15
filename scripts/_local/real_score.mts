@@ -16,7 +16,7 @@ import { SKILL_REGISTRY } from '../../src/data/skills';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
 import { freePointBudget } from '../../web/heroes';
 
-process.env.CAL_HEAL ??= '2'; process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
 await initHeroDB?.();
 const [presetFile, namesFile, runsArg, realFile] = process.argv.slice(2);
 const runs = Number(runsArg ?? 40);

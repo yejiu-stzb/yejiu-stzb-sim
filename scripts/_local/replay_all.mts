@@ -7,11 +7,14 @@ import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { SKILL_REGISTRY } from '../../src/data/skills';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-process.env.CAL_HEAL ??= '2'; process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
 await (initHeroDB as any)?.();
 const [bf, nArg] = process.argv.slice(2); const HITS = process.env.HITS ? new RegExp(process.env.HITS) : null; const N = Number(nArg ?? 60);
 const battles = JSON.parse(readFileSync(bf, 'utf8'));
 const heroes: any[] = JSON.parse(readFileSync('web/data/heroes.json', 'utf8')); const H = new Map(heroes.map((h) => [h.id, h]));
+// 靖边按用户实际词条覆盖：JB_RATE=增伤 JB_TRIG=发动率
+if (process.env.JB_RATE) (SKILL_REGISTRY as any).bj_550008.output[1].status.rate = Number(process.env.JB_RATE);
+if (process.env.JB_TRIG) (SKILL_REGISTRY as any).bj_550008.triggerRate = Number(process.env.JB_TRIG);
 const nameToSkill = new Map<string, string>(Object.entries(SKILL_REGISTRY).map(([k, v]: any) => [v.name, k]));
 const templ = new Map<string, any>();
 for (const p of [...JSON.parse(readFileSync('presets/yejiu-main-pool.json', 'utf8')), ...JSON.parse(readFileSync('web/data/hot_presets.json', 'utf8')).entries]) for (const s of p.slots ?? []) if (s?.heroId && !templ.has(s.heroId)) templ.set(s.heroId, s);
@@ -20,9 +23,9 @@ const nm = (sid: string) => (SKILL_REGISTRY as any)[sid]?.name ?? (sid || '普�
 const res: any = {};
 const mk = (list: any[], missing: string[]) => list.map((r: any, i: number) => {
   if (!r) return null; const h = H.get(r.heroId); if (!h) { missing.push(r.heroId); return null; }
-  const extra = r._skills.filter((n: string) => n !== h.mainSkillName).map((n: string) => { const id = nameToSkill.get(n); if (!id) missing.push(n); return id; }).filter(Boolean).slice(0, 2);
+  const extra = r._skills.filter((n: string) => n !== h.mainSkillName).map((n: string) => { const id = (SKILL_REGISTRY as any)[n] ? n : nameToSkill.get(n); if (!id) missing.push(n); return id; }).filter(Boolean).slice(0, 2);
   const t = templ.get(r.heroId) ?? {};
-  const s: any = { heroId: r.heroId, level: r.level, redness: r.redness, extraSkillIds: extra, freePoints: { attack: 0, defense: 0, strategy: 0, speed: 0 }, secondaryTroop: t.secondaryTroop, secondaryTraits: t.secondaryTraits, chenshou: t.chenshou, _t0: r._t0, treasure: r._gear ? { treasureId: r._gear } : t.treasure };
+  const s: any = { heroId: r.heroId, level: r.level, redness: r.redness, extraSkillIds: extra, freePoints: { attack: 0, defense: 0, strategy: 0, speed: 0 }, secondaryTroop: r._troop ?? t.secondaryTroop, secondaryTraits: r._traits ?? t.secondaryTraits, chenshou: t.chenshou, _t0: r._t0, treasure: r._gear ? { treasureId: r._gear } : t.treasure };
   if (r._stats) { const g: any = buildGeneralForSlot(s, POS[i], 120, 'classic'); const tgt = r._stats.map((v: number, k: number) => [h.baseAttack, h.baseDefense, h.baseStrategy, h.baseSpeed][k] + v);
     s.freePoints = { attack: Math.round(tgt[0] - g.attack), defense: Math.round(tgt[1] - g.defense), strategy: Math.round(tgt[2] - g.strategy), speed: Math.round(tgt[3] - g.speed) }; }
   else if (t.freePoints) s.freePoints = t.freePoints;

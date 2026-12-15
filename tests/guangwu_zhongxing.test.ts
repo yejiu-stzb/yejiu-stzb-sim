@@ -119,9 +119,10 @@ describe('光武中兴 · 数据口径', () => {
       const dmg = t?.outputs.find((o) => o.kind === 'strategy_damage');
       return dmg?.kind === 'strategy_damage' ? { rate: dmg.rate, growth: dmg.growthRate } : undefined;
     };
-    expect(rateOf('luolei')).toEqual({ rate: 148, growth: 1.35 });
-    expect(rateOf('luoshi')).toEqual({ rate: 92.2, growth: 0.89 });
-    expect(rateOf('jueshui')).toEqual({ rate: 230, growth: 2.25 });
+    // 本地补丁 2026-12-10：成长率按 99 场详情逐下对拍改为 intel/600（包表 intel/200 的 1/3）
+    expect(rateOf('luolei')).toEqual({ rate: 148, growth: 0.45 });
+    expect(rateOf('luoshi')).toEqual({ rate: 92.2, growth: 0.3 });
+    expect(rateOf('jueshui')).toEqual({ rate: 230, growth: 0.75 });
 
     const statusOf = (key: string) => {
       const t = tags.find((x) => x?.key === key);

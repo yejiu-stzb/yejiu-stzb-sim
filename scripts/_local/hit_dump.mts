@@ -5,7 +5,7 @@ import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { SKILL_REGISTRY } from '../../src/data/skills';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-process.env.CAL_HEAL ??= '2'; process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
 await (initHeroDB as any)?.();
 const [bf, pf, pname, re, seedArg] = process.argv.slice(2);
 const b: any = Object.values(JSON.parse(readFileSync(bf, 'utf8')))[0];

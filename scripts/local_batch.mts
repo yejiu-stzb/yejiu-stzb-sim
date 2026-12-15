@@ -15,9 +15,9 @@ if (!file || !names) {
 }
 const runs = Number(runsArg ?? 600);
 // 真实战报校准（2026-11-28）：缺省恢复倍率 ×2（CAL_HEAL=1 关掉，回到未校准口径）
-process.env.CAL_HEAL ??= '2';
-// 城池设施：四维各 +20（用户 2026-12-01 确认）；CITY_BONUS=0 关掉
-process.env.CITY_BONUS ??= '20';
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
+// 城池设施四维 +20 已由引擎 facility.ts 给双方加上；这里再设 20 会加两遍（2026-12-07 用详细战报核对）
+process.env.CITY_BONUS ??= '0';
 console.log(`校准：恢复倍率 ×${process.env.CAL_HEAL}${process.env.CAL_DMG ? `，伤害倍率 ×${process.env.CAL_DMG}` : ''}`);
 // 觉醒 15 级：缺省 = 双方全部典藏 15 级（用户 2026-11-09 口径）；AWAKEN=none 按 10 级；也可给逗号分隔的战法 id
 import { AWAKEN15_OPS } from '../src/data/awakened15';

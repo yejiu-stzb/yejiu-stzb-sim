@@ -1230,15 +1230,15 @@
       ]
     },
     {
-      "id": "hot-yj-liuxiu-orig",
-      "name": "野韭·刘秀 敛众始计",
+      "id": "hot-yj-ganning",
+      "name": "野韭·甘宁 正始无心鼎足",
       "side": "red",
       "slots": [
         {
           "heroId": "h34",
           "extraSkillIds": [
-            "jifeng_ershi",
-            "sishuiguan"
+            "sishuiguan",
+            "jifeng_ershi"
           ],
           "freePoints": {
             "attack": 100,
@@ -1257,23 +1257,60 @@
             "treasureId": 1003,
             "affix": {
               "name": "至策",
-              "value": 15
+              "value": 14
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "吴"
+          }
+        },
+        {
+          "heroId": "h703",
+          "extraSkillIds": [
+            "zhengshi_zhibian",
+            "wuxin_lianzhan"
+          ],
+          "freePoints": {
+            "attack": 0,
+            "defense": 0,
+            "strategy": 50,
+            "speed": 0
+          },
+          "redness": 0,
+          "level": 50,
+          "secondaryTroop": "禁卫",
+          "secondaryTraits": [
+            "守备",
+            "勇毅"
+          ],
+          "treasure": {
+            "treasureId": 1048,
+            "affix": {
+              "name": "仁心",
+              "value": 11
+            }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "晋"
           }
         },
         {
           "heroId": "h841",
           "extraSkillIds": [
-            "lianzhong_dingqi",
-            "shiji"
+            "leishi_yingji",
+            "dingzujiangdong"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 80,
+            "strategy": 50,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 0,
           "level": 50,
           "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
@@ -1284,130 +1321,118 @@
             "treasureId": 1057,
             "affix": {
               "name": "筹算",
-              "value": 10
+              "value": 6
             }
-          }
-        },
-        {
-          "heroId": "h703",
-          "extraSkillIds": [
-            "leishi_yingji",
-            "zhengshi_zhibian"
-          ],
-          "freePoints": {
-            "attack": 0,
-            "defense": 0,
-            "strategy": 80,
-            "speed": 0
           },
-          "redness": 3,
-          "level": 50,
-          "secondaryTroop": "禁卫",
-          "secondaryTraits": [
-            "守备",
-            "勇毅"
-          ],
-          "treasure": {
-            "treasureId": 1048,
-            "affix": {
-              "name": "坚忍",
-              "value": 15
-            }
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "吴"
           }
         }
       ]
     },
     {
-      "id": "hot-yj-liuxiu-qiqin",
-      "name": "野韭·刘秀 始计七擒",
+      "id": "hot-yj-caozhang",
+      "name": "野韭·曹彰 始计西陲磐阵",
       "side": "red",
       "slots": [
         {
-          "heroId": "h34",
+          "heroId": "h683",
           "extraSkillIds": [
-            "jifeng_ershi",
-            "sishuiguan"
+            "lingwu_kongxuan",
+            "yiji_dangqian"
           ],
           "freePoints": {
-            "attack": 100,
+            "attack": 60,
             "defense": 0,
             "strategy": 0,
             "speed": 0
           },
-          "redness": 5,
+          "redness": 1,
           "level": 50,
-          "secondaryTroop": "长枪兵",
+          "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
-            "列阵",
-            "利刃"
+            "挫锐",
+            "扰后"
           ],
           "treasure": {
             "treasureId": 1003,
             "affix": {
-              "name": "至策",
-              "value": 15
+              "name": "英勇",
+              "value": 9
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "魏"
           }
         },
         {
-          "heroId": "h841",
+          "heroId": "h29",
           "extraSkillIds": [
             "shiji",
-            "qiqin_qizong"
+            "bj_550008"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 80,
+            "strategy": 100,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 5,
           "level": 50,
-          "secondaryTroop": "轻骑兵",
+          "secondaryTroop": "长弓兵",
           "secondaryTraits": [
-            "扰后",
-            "挫锐"
+            "地利",
+            "迂回"
           ],
           "treasure": {
-            "treasureId": 1057,
+            "treasureId": 1099,
             "affix": {
-              "name": "筹算",
-              "value": 10
+              "name": "济世",
+              "value": 7
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "魏"
           }
         },
         {
-          "heroId": "h703",
+          "heroId": "h23",
           "extraSkillIds": [
-            "leishi_yingji",
-            "zhengshi_zhibian"
+            "danqijiuzhu",
+            "panzhen_shanshou"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 80,
+            "strategy": 50,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 0,
           "level": 50,
-          "secondaryTroop": "禁卫",
-          "secondaryTraits": [
-            "守备",
-            "勇毅"
-          ],
           "treasure": {
-            "treasureId": 1048,
+            "treasureId": 1072,
             "affix": {
               "name": "坚忍",
-              "value": 15
+              "value": 12
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "魏"
           }
         }
       ]
     },
     {
       "id": "hot-yj-simayi",
-      "name": "野韭·司马懿 战必七擒",
+      "name": "野韭·司马懿 久战形兵",
       "side": "red",
       "slots": [
         {
@@ -1419,10 +1444,10 @@
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 100,
             "speed": 0
           },
-          "redness": 2,
+          "redness": 5,
           "level": 50,
           "secondaryTroop": "轻骑兵",
           "secondaryTraits": [
@@ -1432,24 +1457,29 @@
           "treasure": {
             "treasureId": 1051,
             "affix": {
-              "name": "筹算",
-              "value": 10
+              "name": "天资",
+              "value": 9
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "魏"
           }
         },
         {
           "heroId": "h807",
           "extraSkillIds": [
             "jiuzhan_shumou",
-            "dingzujiangdong"
+            "xingbing_zhiji"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 70,
+            "strategy": 50,
             "speed": 0
           },
-          "redness": 2,
+          "redness": 0,
           "level": 50,
           "secondaryTroop": "白衣死士",
           "secondaryTraits": [
@@ -1460,8 +1490,13 @@
             "treasureId": 1057,
             "affix": {
               "name": "天资",
-              "value": 10
+              "value": 8
             }
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "魏"
           }
         },
         {
@@ -1472,11 +1507,11 @@
           ],
           "freePoints": {
             "attack": 0,
-            "defense": 80,
-            "strategy": 0,
+            "defense": 0,
+            "strategy": 50,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 0,
           "level": 50,
           "secondaryTroop": "长弓兵",
           "secondaryTraits": [
@@ -1485,20 +1520,25 @@
           ],
           "treasure": {
             "treasureId": 1129
+          },
+          "chenshou": {
+            "featureId": "cs_106003",
+            "value": 0,
+            "faction": "蜀"
           }
         }
       ]
     },
     {
       "id": "hot-yj-pangtong",
-      "name": "野韭·庞统 三术火烧",
+      "name": "野韭·庞统 避锐敛众息交",
       "side": "red",
       "slots": [
         {
           "heroId": "h477",
           "extraSkillIds": [
-            "sanshu_qimou",
-            "huoshaolianying"
+            "huoshaolianying",
+            "sanshu_qimou"
           ],
           "freePoints": {
             "attack": 0,
@@ -1522,55 +1562,45 @@
           }
         },
         {
-          "heroId": "h703",
+          "heroId": "h787",
           "extraSkillIds": [
-            "zhengshi_zhibian",
-            "zhiji_zhibi"
+            "birui_zhiqi",
+            "lianzhong_dingqi"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 80,
+            "strategy": 60,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 1,
           "level": 50,
-          "secondaryTroop": "禁卫",
-          "secondaryTraits": [
-            "守备",
-            "勇毅"
-          ],
           "treasure": {
-            "treasureId": 1048,
+            "treasureId": 1111,
             "affix": {
-              "name": "坚忍",
-              "value": 15
+              "name": "济世",
+              "value": 10
             }
           }
         },
         {
-          "heroId": "h841",
+          "heroId": "h16",
           "extraSkillIds": [
-            "leishi_yingji",
-            "wuxin_lianzhan"
+            "yiyou_dailai",
+            "bj_550032"
           ],
           "freePoints": {
             "attack": 0,
             "defense": 0,
-            "strategy": 80,
+            "strategy": 50,
             "speed": 0
           },
-          "redness": 3,
+          "redness": 0,
           "level": 50,
-          "secondaryTroop": "轻骑兵",
-          "secondaryTraits": [
-            "扰后",
-            "挫锐"
-          ],
           "treasure": {
-            "treasureId": 1057,
+            "treasureId": 1048,
             "affix": {
-              "name": "筹算",
+              "name": "仁心",
               "value": 10
             }
           }

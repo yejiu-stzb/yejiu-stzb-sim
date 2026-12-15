@@ -49,6 +49,7 @@ export const AWAKEN15_OPS: Record<string, Op[]> = {
     F('output.1.outputs.0.status.rate'), F('output.1.outputs.0.status.growthRate'),
     F('output.2.outputs.0.rate'), F('output.2.outputs.0.growthRate'),
     F('output.3.status.rate'), F('output.3.status.growthRate'),
+    F('output.4.status.rate'), F('output.4.status.growthRate'),
   ],
   danqijiuzhu: [F('onHurt.rate', 1), F('onHurt.output.1.status.rate'), F('onHurt.output.1.status.growthRate')],
   huoshaolianying: [
@@ -68,7 +69,9 @@ export const AWAKEN15_OPS: Record<string, Op[]> = {
     F('onActSegments.0.output.1.outputs.0.snipeChance', 1),
     F('onActSegments.0.output.2.outputs.0.snipeChance', 1),
   ],
-  qiqin_qizong: [F('instanceGuard.rate', 1), F('instanceGuard.punish.1.outputs.0.status.amount')],
+  // 规避/抵御几率：本地补丁 2026-12-03 按详细战报 gg 判定值实测（117 次，士气 103~137）取 62.5%——
+  // 套 moraleTriggerRate 后 9 个士气档 8 个与实战整数完全一致；线性外推的 63.9% 在士气 110/120/130 各高 1~2 点。
+  qiqin_qizong: [{ path: 'instanceGuard.rate', set: 0.625 }, F('instanceGuard.punish.1.outputs.0.status.amount')],
 };
 
 function applyOp(root: Record<string, unknown>, op: Op): void {

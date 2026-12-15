@@ -34,9 +34,9 @@ const BASE_SEED = 777001;
 
 // ───────────────────────── worker 模式 ─────────────────────────
 if (process.argv[2] === '--worker') {
-  process.env.CAL_HEAL ??= '2';
+  // 校准缺省见 src/engine/formulas.ts CAL_DEFAULT
 // 城池设施：四维各 +20（用户 2026-12-01 确认）；CITY_BONUS=0 关掉
-process.env.CITY_BONUS ??= '20';
+process.env.CITY_BONUS ??= '0';
   const { buildGeneralForSlot } = await import('../../web/deputy');
   const { simulateWinRate } = await import('../../web/winRate');
   const { runBattle } = await import('../../src/engine/combat');
@@ -111,8 +111,8 @@ function hashDir(dir: string, h: ReturnType<typeof createHash>) {
   }
 }
 const eh = createHash('sha1'); hashDir(join(ROOT, 'src'), eh); for (const f of ['web/deputy.ts', 'web/winRate.ts', 'web/heroes.ts', 'web/data/heroes.json']) eh.update(readFileSync(join(ROOT, f)));
-process.env.CAL_HEAL ??= '2';
-process.env.CITY_BONUS ??= '20';
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
+process.env.CITY_BONUS ??= '0';
 const ENGINE = eh.digest('hex').slice(0, 12) + ':' + process.env.CAL_HEAL + ':city' + process.env.CITY_BONUS;
 const CACHE_FILE = join(ROOT, '../sim-local-runs/pipeline_cache.json');
 const cache: Record<string, any> = existsSync(CACHE_FILE) ? JSON.parse(readFileSync(CACHE_FILE, 'utf8')) : {};
