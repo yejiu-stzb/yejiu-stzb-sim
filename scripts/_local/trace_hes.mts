@@ -5,7 +5,7 @@ import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { SKILL_REGISTRY } from '../../src/data/skills';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
-// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×1，2026-12-14）
 await initHeroDB?.();
 const [file, name, enKey, n] = process.argv.slice(2);
 const P: any[] = JSON.parse(readFileSync(file, 'utf8'));

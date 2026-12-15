@@ -111,7 +111,7 @@ function hashDir(dir: string, h: ReturnType<typeof createHash>) {
   }
 }
 const eh = createHash('sha1'); hashDir(join(ROOT, 'src'), eh); for (const f of ['web/deputy.ts', 'web/winRate.ts', 'web/heroes.ts', 'web/data/heroes.json']) eh.update(readFileSync(join(ROOT, f)));
-// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×1，2026-12-14）
 process.env.CITY_BONUS ??= '0';
 const ENGINE = eh.digest('hex').slice(0, 12) + ':' + process.env.CAL_HEAL + ':city' + process.env.CITY_BONUS;
 const CACHE_FILE = join(ROOT, '../sim-local-runs/pipeline_cache.json');

@@ -9,7 +9,7 @@ import { runBattle } from '../../src/engine/combat';
 import { initHeroDB } from '../../src/data/heroes';
 import { AWAKEN15_OPS } from '../../src/data/awakened15';
 
-// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×2，2026-12-14）
+// 校准缺省见 src/engine/formulas.ts CAL_DEFAULT（伤害×1.1 恢复×1，2026-12-14）
 // 城池设施：四维各 +20（用户 2026-12-01 确认）；CITY_BONUS=0 关掉
 process.env.CITY_BONUS ??= '0';
 await (initHeroDB as any)?.();

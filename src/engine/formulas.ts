@@ -220,11 +220,12 @@ export function cityBonus(): number {
 
 /**
  * 默认校准（2026-12-14，网页与脚本共用；环境变量 CAL_DMG / CAL_HEAL 仍可覆盖，单测固定为 1）：
- * 712 场真实主力战报回放（双方按战报阵容、面板四维、开战兵力，各 100 场），伤害 ×1.1、恢复 ×2：
- * Brier 0.402 → 0.393（奇偶两半都变好 0.386→0.384 / 0.420→0.404），预测平局 112 → 100 场（实战 92）。
- * 只调恢复会让平局更多、只调伤害会让负场更多，两者一起最贴近实战。
+ * 712 场真实主力战报回放（双方按战报阵容、面板四维、开战兵力，各 100 场），伤害 ×1.1：
+ * 预测平局 112 → 88 场（实战 92）。恢复保持 ×1——99 场详情 2,600 次真实治疗逐次核对，单次治疗量就是公式原值。
+ * （恢复 ×2 的 Brier 略好 0.393 对 0.405，但那是拿放大治疗去抵消「我方兵损多算约 15%」的未明偏差，
+ *   会高估回血类队伍；实战攻方士气多在 103~116、连战可到 130，而回放一律按 120，可能是偏差来源之一，待查。）
  */
-export const CAL_DEFAULT = { dmg: 1.1, heal: 2 } as const;
+export const CAL_DEFAULT = { dmg: 1.1, heal: 1 } as const;
 let calCache: { dmg: number; heal: number } | undefined;
 function cal(): { dmg: number; heal: number } {
   if (calCache) return calCache;
