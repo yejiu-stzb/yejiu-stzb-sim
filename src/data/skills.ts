@@ -749,12 +749,14 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     type: 'active',
     prepare: true,
     range: 5,
-    triggerRate: 0.4,
+    triggerRate: 0.45, // 2026-12-30 爽玩版平衡：40% → 45%
     targetMode: 'all',
     targetSide: 'enemy',
     tags: ['damage', 'burning', 'ignite'],
     output: [
-      { kind: 'strategy_damage', rate: 111, strategyScaled: true, growthRate: 0.95 },
+      // 2026-12-30 爽玩版平衡：敌军有任意单体处于燃烧 → 本次伤害率 169%（成长按 111→169 同比例放大，推定）
+      { kind: 'conditional', require: { anyEnemyHasStatus: 'burning' }, outputs: [{ kind: 'strategy_damage', rate: 169, strategyScaled: true, growthRate: 1.45 }] },
+      { kind: 'conditional', unless: { anyEnemyHasStatus: 'burning' }, outputs: [{ kind: 'strategy_damage', rate: 111, strategyScaled: true, growthRate: 0.95 }] },
       { kind: 'inflict_status', status: { type: 'ignite', duration: 999, rate: 221, growthRate: 2.45 } },
     ],
   },
@@ -1431,11 +1433,14 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 1,
     timing: 'round_start',
     targetMode: 'self',
-    tags: ['defense_buff', 'strategy_buff'],
+    tags: ['attack_buff', 'defense_buff', 'strategy_buff', 'speed_buff'],
     output: [
-      { kind: 'remove_debuffs', target: 'self' },
+      // 2026-12-30 爽玩版平衡：只有位于中军或前锋时才移除有害效果；属性改为全属性 +100
+      { kind: 'conditional', require: { casterPositions: ['中军', '前锋'] }, outputs: [{ kind: 'remove_debuffs', target: 'self' }] },
+      { kind: 'inflict_status', status: { type: 'attack_buff', amount: 100, duration: 1 } },
       { kind: 'inflict_status', status: { type: 'defense_buff', amount: 100, duration: 1 } },
-      { kind: 'inflict_status', status: { type: 'strategy_buff', amount: 25, duration: 1 } },
+      { kind: 'inflict_status', status: { type: 'strategy_buff', amount: 100, duration: 1 } },
+      { kind: 'inflict_status', status: { type: 'speed_buff', amount: 100, duration: 1 } },
     ],
   },
 
@@ -3891,7 +3896,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     triggerRate: 1,
     targetMode: 'random_single',
     targetSide: 'enemy',
-    onHurt: { victim: 'self', rate: 0.6, applyTo: 'skill_targets' },
+    // 2026-12-30 爽玩版平衡：60% 固定 → 50%（受谋略）；减伤可叠加
+    onHurt: { victim: 'self', rate: 0.5, rateStrategyScaled: true, applyTo: 'skill_targets' },
     tags: ['rampage', 'damage_boost'],
     output: [
       { kind: 'inflict_status', status: { type: 'rampage', duration: 1, pendingNextAct: true } },
@@ -3905,6 +3911,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
           strategyScaled: true,
           growthRate: 0.15,
           charges: 1,
+          chargesStack: true,
         },
       },
     ],
@@ -4726,7 +4733,11 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     targetMode: 'group',
     groupCount: [2, 3],
     tags: ['damage'],
-    output: [{ kind: 'physical_damage', rate: 450, ignoresTroopCounter: true }],
+    output: [
+      // 2026-12-30 爽玩版平衡：敌军全体 3 人均处于犹豫 → 无视规避，伤害率 550%
+      { kind: 'conditional', require: { allEnemiesHaveStatus: 'hesitation' }, outputs: [{ kind: 'physical_damage', rate: 550, ignoresTroopCounter: true, ignoresEvasion: true }] },
+      { kind: 'conditional', unless: { allEnemiesHaveStatus: 'hesitation' }, outputs: [{ kind: 'physical_damage', rate: 450, ignoresTroopCounter: true }] },
+    ],
   },
   /**
    * 烽火覆周（褒姒 h376·主动·发动率满级 100%，官方 50%–100%·距离 5）：火攻 95% 受谋略但无 growthRate（取基值）；连锁 60% 每次 −20%。
@@ -6194,6 +6205,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     dapingCastBuff: {
       actorPositions: ['大营'],
       targetPositions: ['前锋', '中军'],
+      onActorActStart: true, // 2026-12-30 爽玩版平衡：大营每次行动前也触发
       status: {
         type: 'damage_boost',
         rate: 0.4,
@@ -6449,13 +6461,13 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     roundRepeat: {
       startRound: 1,
       endRound: 8, // 第 1 回合 30% → 每回合 +10% → 第 8 回合 100%（封顶 100%）
-      rate: 0.3,
+      rate: 0.4, // 2026-12-30 爽玩版平衡：30% → 40%，减伤 60% → 80%
       rateIncrementPerRound: 0.1,
       independentRolls: true,
     },
     output: [
-      { kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.6, duration: 1, damageType: 'physical' } },
-      { kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.6, duration: 1, damageType: 'strategy' } },
+      { kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.8, duration: 1, damageType: 'physical' } },
+      { kind: 'inflict_status', status: { type: 'damage_reduce', rate: 0.8, duration: 1, damageType: 'strategy' } },
     ],
   },
 
@@ -6687,22 +6699,22 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     type: 'active',
     prepare: false,
     range: 5,
-    triggerRate: 0.7,
+    triggerRate: 0.8, // 2026-12-30 爽玩版平衡：70% → 80%
     targetMode: 'group',
     groupCount: 2,
     targetSide: 'enemy',
     tags: ['damage', 'damage_boost'],
     triggerRateDecayPerCast: 0.1,
     output: [
-      // ① 敌军群体 2 目标：攻击 200%
-      { kind: 'physical_damage', rate: 200 },
+      // ① 敌军群体 2 目标：攻击 240%（2026-12-30 爽玩版平衡：200% → 240%）
+      { kind: 'physical_damage', rate: 240 },
       // ② 自身：造成主动战法伤害 +20%（受攻击，成长率留空），2 回合
       {
         kind: 'inflict_status',
         targetSide: 'self',
         status: {
           type: 'damage_boost',
-          rate: 0.2, growthRate: 0.125,
+          rate: 0.3, growthRate: 0.1875, // 2026-12-30 爽玩版平衡：20% → 30%
           duration: 2,
           direction: 'caused',
           skillTypes: ['active'],
@@ -6717,7 +6729,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
         excludeSelf: true,
         status: {
           type: 'damage_boost',
-          rate: 0.2, growthRate: 0.125,
+          rate: 0.3, growthRate: 0.1875, // 2026-12-30 爽玩版平衡：20% → 30%
           duration: 2,
           direction: 'caused',
           skillTypes: ['active'],
@@ -7243,7 +7255,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
           options: [
             // ① 距离 5 以内敌军单体攻击 180% + 自身攻击 +10（同战法重复触发累加、持续到战斗结束）
             [
-              { kind: 'physical_damage', rate: 180, targetMode: 'random_single' },
+              { kind: 'physical_damage', rate: 220, targetMode: 'random_single' }, // 2026-12-30 爽玩版平衡：180% → 220%
               {
                 kind: 'inflict_status',
                 target: 'self',
@@ -7254,7 +7266,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
             [
               {
                 kind: 'strategy_damage',
-                rate: 100, growthRate: 0.5,
+                rate: 120, growthRate: 0.6, // 2026-12-30 爽玩版平衡：100% → 120%
                 strategyScaled: true,
                 targetMode: 'group',
                 groupCount: 2,
@@ -8656,17 +8668,17 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     prepare: false,
     range: 2,
     triggerRate: 0.45,
-    targetMode: 'group',
-    groupCount: [2, 3],
+    targetMode: 'all', // 2026-12-30 爽玩版平衡：我军群体 2-3 → 我军全体
     targetSide: 'ally',
     tags: ['damage_reduce', 'damage_boost', 'cowardice'],
     output: [
       // 代价：自身+友军攻击最低者 下一次行动时进入怯战（pendingNextAct）
       { kind: 'inflict_status', targetSide: 'ally', targetPick: 'lowest_attack_ally', status: { type: 'cowardice', duration: 1, pendingNextAct: true } },
       // 我军群体受到攻击伤害 −20%（受谋略）可叠 1 次（2 层），持续 2 回合
-      { kind: 'inflict_status', targetSide: 'ally', targetMode: 'group', groupCount: [2, 3], status: { type: 'damage_reduce', rate: 0.2, growthRate: 0.1, duration: 2, damageType: 'physical', strategyScaled: true, stack: true, maxStacks: 2 } },
+      // 2026-12-30 爽玩版平衡：全体，减伤 20% → 30%
+      { kind: 'inflict_status', targetSide: 'ally', targetMode: 'all', status: { type: 'damage_reduce', rate: 0.3, growthRate: 0.15, duration: 2, damageType: 'physical', strategyScaled: true, stack: true, maxStacks: 2 } },
       // 我军群体下 2 次造成策略伤害 +30%（受谋略）
-      { kind: 'inflict_status', targetSide: 'ally', targetMode: 'group', groupCount: [2, 3], status: { type: 'damage_boost', rate: 0.3, growthRate: 0.225, duration: 999, direction: 'caused', damageType: 'strategy', charges: 2, strategyScaled: true } },
+      { kind: 'inflict_status', targetSide: 'ally', targetMode: 'all', status: { type: 'damage_boost', rate: 0.3, growthRate: 0.225, duration: 999, direction: 'caused', damageType: 'strategy', charges: 2, strategyScaled: true } },
     ],
   },
   /**
@@ -8786,7 +8798,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     tags: ['heal', 'damage_boost', 'damage'],
     // ① 我军全体「受到恢复效果提升 10%」（受谋略，成长率未确认 → 基值），整场常驻
     initialOutput: [
-      { kind: 'inflict_status', status: { type: 'heal_boost', rate: 0.1, growthRate: 0.05, duration: 999, strategyScaled: true } },
+      // 2026-12-30 爽玩版平衡：10% → 15%
+      { kind: 'inflict_status', status: { type: 'heal_boost', rate: 0.15, growthRate: 0.075, duration: 999, strategyScaled: true } },
     ],
     // ② 每当我军武将受到一次恢复效果 → 对被恢复者叠 1 层「造成本战法策略伤害 +10%」（受谋略，上限 15 层）
     onHeal: {
@@ -8813,16 +8826,29 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     },
     // ③ 第六回合、第八回合开始时：我军全体各自对随机敌军单体造成一次策略伤害（100%，受谋略）
     delayedOutputs: [
+    // 2026-12-30 爽玩版平衡：改为第 2/4/6/8 回合开始时，伤害率 100% → 150%
+      {
+        atRound: 2,
+        output: [
+          { kind: 'strategy_damage', rate: 150, growthRate: 1.05, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
+        ],
+      },
+      {
+        atRound: 4,
+        output: [
+          { kind: 'strategy_damage', rate: 150, growthRate: 1.05, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
+        ],
+      },
       {
         atRound: 6,
         output: [
-          { kind: 'strategy_damage', rate: 100, growthRate: 0.7, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
+          { kind: 'strategy_damage', rate: 150, growthRate: 1.05, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
         ],
       },
       {
         atRound: 8,
         output: [
-          { kind: 'strategy_damage', rate: 100, growthRate: 0.7, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
+          { kind: 'strategy_damage', rate: 150, growthRate: 1.05, strategyScaled: true, attacker: 'recipient', targetMode: 'random_single' },
         ],
       },
     ],
@@ -9955,6 +9981,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     prepare: false,
     range: 5,
     triggerRate: 0.5, // 官方 50%
+    // 2026-12-30 爽玩版平衡：每次发动后本战法发动率 +3%，可叠加（负的「递减」= 递增）
+    triggerRateDecayPerCast: -0.03,
     targetMode: 'group',
     groupCount: 2,
     targetSide: 'enemy',
@@ -9967,12 +9995,13 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       // ③ 对敌军群体（2 目标）策略攻击 160%（受谋略未确认 → 基值），④ 每次发动后本段伤害率 +30%
       {
         kind: 'strategy_damage',
-        rate: 160, growthRate: 1.8,
+        // 2026-12-30 爽玩版平衡：160% → 200%，每次发动递增 30% → 40%
+        rate: 200, growthRate: 2.25,
         strategyScaled: true,
         targetSide: 'enemy',
         targetMode: 'group',
         groupCount: 2,
-        ratePerCast: 30,
+        ratePerCast: 40,
       },
     ],
   },
@@ -10222,9 +10251,9 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
           outputs: [
             {
               kind: 'heal',
-              rate: 160,
+              rate: 185, // 2026-12-30 爽玩版平衡：160% → 185%
               strategyScaled: true,
-              growthRate: 0.925,
+              growthRate: 1.07,
               targetSide: 'ally',
               targetPick: 'lowest_troops_ally',
             },
@@ -10237,9 +10266,9 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
           outputs: [
             {
               kind: 'strategy_damage',
-              rate: 120,
+              rate: 140, // 2026-12-30 爽玩版平衡：120% → 140%
               strategyScaled: true,
-              growthRate: 0.8,
+              growthRate: 0.93,
               range: 4,
               targetPick: 'lowest_troops_in_range',
             },

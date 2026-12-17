@@ -576,6 +576,11 @@ export function outputConditionMatches(
       const foes = caster.side === 'my' ? ctx.enemyTeam : ctx.myTeam;
       if (!foes.some((u) => u.alive && u.statuses.some((s) => s.type === cond.anyEnemyHasStatus))) return false;
     }
+    if (cond.allEnemiesHaveStatus) {
+      const foes = caster.side === 'my' ? ctx.enemyTeam : ctx.myTeam;
+      if (foes.length === 0 || !foes.every((u) => u.alive && u.statuses.some((s) => s.type === cond.allEnemiesHaveStatus))) return false;
+    }
+    if (cond.casterPositions && !cond.casterPositions.includes(caster.general.position)) return false;
     return true;
   };
   return check(require) && (unless ? !check(unless) : true);
@@ -3407,6 +3412,8 @@ export function actUnit(ctx: CombatContext, unit: UnitState): void {
   const actEndMarked = markStatusesOnActStart(ctx, unit);
   // 忠克猛烈：施法者行动时清除其施加的受击追加攻击标记（窗口「直到施法者下回合行动前」）
   expireRetaliateOnCasterAct(ctx, unit);
+  // 勠力同心（2026-12-30 平衡）：大营**每次行动前**也给前锋/中军叠一层
+  triggerDapingActStart(ctx, unit);
 
   // 行动阶段判定顺序：被动 → 指挥（预备怯战 + 二类） → DoT → 主动 → 普攻（命中后立即结算分兵） → 追击
   // 混乱：无法发动主动战法 + 普攻；但被动/指挥/DoT仍正常判定
@@ -4093,6 +4100,8 @@ function inflictStatusCore(
       // 设施（四大营）与宝物/陈寿同口径：作为既有状态时不参与同类冲突。
       // 尤其是铁壁营 1 层规避、疾风营 +10 速度不能被后续战法判成「先施加者」。
       !isFacilitySource(s.sourceSkillId) &&
+      // 称号「桃园结义」减伤层（2026-12-30 平衡）同口径：作为既有状态不参与同类冲突
+      s.sourceSkillId !== TITLE_TAOYUAN_SOURCE &&
       // 分类键同类才冲突；减伤侧「全域 ⊇ 攻击/谋略」按同类处理（见 classKeysConflict，用户 2026-11-24）
       (incomingClass === undefined || classKeysConflict(s, create)) &&
       (boostDir === undefined || !('direction' in s) || s.direction === boostDir) &&
@@ -8147,6 +8156,24 @@ function triggerCastKindHooks(
   }
 }
 
+/** 勠力同心 `dapingCastBuff.onActorActStart`：指定站位友军（大营）每次行动开始时，给前锋/中军同源叠层 */
+function triggerDapingActStart(ctx: CombatContext, actor: UnitState): void {
+  if (!actor.alive) return;
+  const allies = actor.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
+  for (const holder of allies) {
+    if (!holder.alive) continue;
+    for (const id of holder.general.commandSkillIds) {
+      const skill = resolveSkill(ctx, id);
+      const cfg = skill?.dapingCastBuff;
+      if (!skill || !cfg?.onActorActStart || !cfg.actorPositions.includes(actor.general.position)) continue;
+      for (const t of allies) {
+        if (!t.alive || !cfg.targetPositions.includes(t.general.position)) continue;
+        inflictStatus(ctx, t, cfg.status, skill.type, skill.id, holder.general.id);
+      }
+    }
+  }
+}
+
 /**
  * 「敌军行动后」监听（卞夫人【俭仪蹈和】`afterEnemyAct`）：
  * 施法者**锁定的敌军**每成功发动主动战法 / 打出普通攻击后，由存活施法者按 `chance` 判定一次
@@ -10781,10 +10808,11 @@ export function triggerActiveSkill(
   triggerActiveAttemptHooks(ctx, unit);
   if (!unit.alive) return;
   // 发动率递减（威震河朔）：每次成功发动后基础率 −decay，可叠、最低 0（在 trigger_boost 与士气之前）
+  // 负值 = 每次发动后**提升**（2026-12-30 平衡·自擅江表「发动率提升 3%，可叠加」），封顶 100%
   const decayPerCast = skill.triggerRateDecayPerCast ?? 0;
-  const castCount = decayPerCast > 0 ? (ctx.skillCastCounters?.get(`${unit.general.id}:${skill.id}`) ?? 0) : 0;
+  const castCount = decayPerCast !== 0 ? (ctx.skillCastCounters?.get(`${unit.general.id}:${skill.id}`) ?? 0) : 0;
   const rolled = rollTriggerRate(ctx.rng, skill.triggerRate);
-  const decayed = decayPerCast > 0 ? Math.max(0, rolled - decayPerCast * castCount) : rolled;
+  const decayed = decayPerCast !== 0 ? Math.min(1, Math.max(0, rolled - decayPerCast * castCount)) : rolled;
   // 发动率提升：乘算（难知如阴）或加算封顶（动如雷震），再乘士气系数
   const base = boostedBaseRate(unit, 'active', decayed, skill);
   const morale = effectiveMorale(unit);
@@ -11933,11 +11961,20 @@ function applyOnHealEffect(
   executeSkillOutputs(ctx, caster, skill, allies, cfg.output);
 }
 
+const TITLE_TAOYUAN_SOURCE = 'title_taoyuan_jieyi';
+const TITLE_TAOYUAN_GUARD: CreateStatus = { type: 'damage_reduce', rate: 0.05, duration: 999 };
+
 /**
  * 受恢复触发（赏顺伐逆）：`recoverTroops` 实际恢复 > 0 后判定。
  * 群体奶再走 `recoverTroops` 时由 `resolvingHealHooks` 防重入，避免自己奶自己再套一层。
  */
 function triggerOnHeal(ctx: CombatContext, target: UnitState): void {
+  // 称号「桃园结义」（2026-12-30 平衡）：我军全体受到恢复效果后，自身受到的所有伤害降低 5%，可叠加 20 次
+  // 称号效果按宝物口径处理：不与任何战法来源冲突，每次恢复各自入栈一层（上限 20 层）
+  if (target.titleTaoyuanHealGuard && target.alive) {
+    const layers = target.statuses.filter((st) => st.sourceSkillId === TITLE_TAOYUAN_SOURCE).length;
+    if (layers < 20) pushStatus(ctx, target, TITLE_TAOYUAN_GUARD, 'passive', TITLE_TAOYUAN_SOURCE, target.general.id);
+  }
   if (ctx.resolvingHealHooks) return;
   ctx.resolvingHealHooks = true;
   try {

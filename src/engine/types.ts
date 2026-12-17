@@ -154,6 +154,10 @@ export interface OutputCondition {
   casterTreasureKinds?: TreasureType[];
   /** 本地补丁 2026-11-27：敌军（相对施法者）存活单位中**至少一人**带该状态才满足（驱虎吞狼「若有目标已处于围困状态」） */
   anyEnemyHasStatus?: StatusType;
+  /** 2026-12-30 平衡：敌军（相对施法者）**出战全员**都存活且都带该状态才满足（长坂之吼「若敌军全体 3 人均处于犹豫状态」） */
+  allEnemiesHaveStatus?: StatusType;
+  /** 2026-12-30 平衡：施法者站位属于其一才满足（不动如山「自身位于中军或前锋时」） */
+  casterPositions?: Position[];
 }
 
 /** 战法单个效果 */
@@ -1258,7 +1262,8 @@ interface BaseSkill {
    * 下次行动阶段主动和追击战法造成的伤害提升 40%，此效果可额外叠加 1 次」）：
    * `actorPositions` 判定**发动者站位**、`targetPositions` 为受益友军站位；叠层由 `status.maxStacks` 控制。
    */
-  dapingCastBuff?: { actorPositions: Position[]; targetPositions: Position[]; status: CreateStatus };
+  /** onActorActStart（2026-12-30 平衡·勠力同心「大营每次行动前、发动主动或追击战法后」）：actor 每次行动开始时也叠一层 */
+  dapingCastBuff?: { actorPositions: Position[]; targetPositions: Position[]; status: CreateStatus; onActorActStart?: boolean };
   /**
    * 「发动**需要准备的主战法**时」钩子（谋定后动「每当发动需要准备的主战法时…进入洞察状态，持续 2 回合」）：
    * **进入准备时**判定（用户 2026-09-19 确认：时点为进入准备，洞察在准备期间即生效以防被打断）；
@@ -2762,6 +2767,8 @@ export interface UnitState {
    * 缺省视为四维 0；不走状态冲突。
    */
   formationBonus?: FormationBonus;
+  /** 称号「桃园结义」特殊效果（2026-12-30 平衡）：本队称号生效时，携带者每受到一次恢复，自身受到的所有伤害 −5%，可叠 20 次 */
+  titleTaoyuanHealGuard?: boolean;
   /**
    * 尚武营（设施）：下一次**物理伤害**无视兵种相克，结算一次后清除。
    * 不占状态栏、不进战报；由 `action.ts` 的 `troopCounterReduceOf` 读、`applyDamage` 实际扣兵后清。

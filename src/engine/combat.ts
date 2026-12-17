@@ -111,8 +111,10 @@ export function runBattle(config: BattleConfig): BattleReport {
   applyChenshouPrepass([...myTeam, ...enemyTeam].map((u) => u.general));
   const applyTeamBonus = (team: UnitState[]) => {
     const result = computeTroopBonuses(team.map((u) => u.general));
+    const taoyuan = result.lines.some((l) => l.category === 'title' && l.titleId === 't293418');
     for (const u of team) {
       u.formationBonus = result.byUnit.get(u.general.id);
+      if (taoyuan) u.titleTaoyuanHealGuard = true;
     }
     return result;
   };

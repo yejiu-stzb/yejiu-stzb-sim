@@ -12,7 +12,8 @@ const CONFIRMED: Record<string, Record<string, number>> = {
   xuanwu_fuliu: { strategy_damage: 1.5 },
   baiyi_dujiang: { strategy_damage: 2.25 },
   jiangqing_zhizhu: { strategy_damage: 0.625 },
-  huoshi_fengwei: { strategy_damage: 0.95, ignite: 2.45 },
+  // 2026-12-30 爽玩版平衡：伤害段拆成「敌方有燃烧 169% / 无燃烧 111%（0.95）」两个 conditional 分支，本提取器不下钻 conditional
+  huoshi_fengwei: { ignite: 2.45 },
   /** ⚠️ 2026-10 反推修正：panic 1.125（旧调研值）→ **1.5**
    *  依据 = 客户端效果表「成长率系数 300 ÷ 200 = 1.5」，与官方文案
    *  「伤害率 143%（受谋略）」的隐含值逐位吻合；同战法诅咒段 1.225 亦逐位吻合。 */
