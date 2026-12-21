@@ -2028,7 +2028,7 @@ export function firstOnHurt(onHurt?: OnHurtConfig | OnHurtConfig[]): OnHurtConfi
 
 /**
  * 受恢复触发（赏顺伐逆）：`recoverTroops` 实际恢复 > 0 后判定。
- * 处理期间 `resolvingHealHooks` 防重入，避免自己奶自己再套一层。
+ * 处理期间 `resolvingHealHooks` 只拦同一战法重入，其他受恢复效果（守静却敌叠层）照常触发。
  */
 export interface OnHealConfig {
   /** 谁被恢复时判定：self=施法者自身 / ally=同侧含自己 */
@@ -2037,7 +2037,7 @@ export interface OnHealConfig {
   rate?: number;
   /**
    * 效果落点：
-   * - allies：友军全体（含自己）结算 output（赏顺伐逆群体恢复）
+   * - allies：友军全体（**不含自己**）结算 output（赏顺伐逆群体恢复；实战战报核实）
    * - self：只对施法者结算
    * - victim：只对**本次被恢复的武将**结算（守静却敌「使受到恢复的武将造成【守静却敌】的策略伤害时
    *   伤害提升」——层数只叠在被恢复者自己身上）

@@ -950,8 +950,9 @@ export interface CombatContext {
    * key = 单位 id → 累计值。可选字段：单元测试可省略，执行时惰性初始化。
    */
   damageDealtTotals?: Map<string, number>;
-  /** 受恢复 hook 重入保护：赏顺伐逆群体奶不再触发 onHeal */
-  resolvingHealHooks?: boolean;
+  /** 受恢复 hook 重入保护：正在结算中的 onHeal 战法 id（同一战法不重入；别的战法照常触发，
+   *  如赏顺伐逆奶到友军时，守静却敌照常叠层——2026-12-20 用户纠正） */
+  resolvingHealHooks?: Set<string>;
   /**
    * 二类指挥友军行动累计（七步释嫌）：key `${casterId}:${skillId}` → 已发动次数。
    * 可选字段：单元测试直接构造 ctx 时可省略，执行时惰性初始化。
@@ -11933,7 +11934,8 @@ function rollOnHeal(
   return { success: ctx.rng.chance(rate), rate, baseRate: base };
 }
 
-/** 受恢复触发效果落点：self=只对施法者结算；allies=友军全体（含自己）；
+/** 受恢复触发效果落点：self=只对施法者结算；allies=友军全体（**不含自己**，官方「友军」口径；
+ *  实战战报：贾充中军 19 次赏顺回血全落在大营/前锋，从不奶自己——2026-12-20）；
  *  victim=只对**本次被恢复的武将**结算（守静却敌：层数只叠在被恢复者身上）。 */
 function applyOnHealEffect(
   ctx: CombatContext,
@@ -11957,7 +11959,8 @@ function applyOnHealEffect(
     return;
   }
   const team = caster.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
-  const allies = team.filter((a) => a.alive);
+  const allies = team.filter((a) => a.alive && a !== caster);
+  if (allies.length === 0) return;
   executeSkillOutputs(ctx, caster, skill, allies, cfg.output);
 }
 
@@ -11966,7 +11969,8 @@ const TITLE_TAOYUAN_GUARD: CreateStatus = { type: 'damage_reduce', rate: 0.05, d
 
 /**
  * 受恢复触发（赏顺伐逆）：`recoverTroops` 实际恢复 > 0 后判定。
- * 群体奶再走 `recoverTroops` 时由 `resolvingHealHooks` 防重入，避免自己奶自己再套一层。
+ * 群体奶再走 `recoverTroops` 时，`resolvingHealHooks` 只拦**同一战法**重入；其他受恢复效果
+ * （守静却敌叠层等）照常触发（2026-12-20：旧实现整体拦截，赏顺奶友军时守静一层都不叠）。
  */
 function triggerOnHeal(ctx: CombatContext, target: UnitState): void {
   // 称号「桃园结义」（2026-12-30 平衡）：我军全体受到恢复效果后，自身受到的所有伤害降低 5%，可叠加 20 次
@@ -11975,15 +11979,16 @@ function triggerOnHeal(ctx: CombatContext, target: UnitState): void {
     const layers = target.statuses.filter((st) => st.sourceSkillId === TITLE_TAOYUAN_SOURCE).length;
     if (layers < 20) pushStatus(ctx, target, TITLE_TAOYUAN_GUARD, 'passive', TITLE_TAOYUAN_SOURCE, target.general.id);
   }
-  if (ctx.resolvingHealHooks) return;
-  ctx.resolvingHealHooks = true;
-  try {
+  ctx.resolvingHealHooks ??= new Set<string>();
+  const resolving = ctx.resolvingHealHooks;
+  {
     const all = ctx.myTeam.concat(ctx.enemyTeam);
     for (const caster of all) {
       const ids = [...caster.general.commandSkillIds, ...caster.general.passiveSkillIds];
       for (const id of ids) {
         const skill = resolveSkill(ctx, id);
         if (!skill || (skill.type !== 'command' && skill.type !== 'passive') || !skill.onHeal) continue;
+        if (resolving.has(skill.id)) continue;
         const cfg = skill.onHeal;
         if (!caster.alive && !skill.retainAfterDeath) continue;
         if (!matchOnHealVictim(cfg, caster, target)) continue;
@@ -12002,11 +12007,14 @@ function triggerOnHeal(ctx: CombatContext, target: UnitState): void {
           });
         }
         if (!rolled.success) continue;
-        applyOnHealEffect(ctx, caster, skill, cfg, target);
+        resolving.add(skill.id);
+        try {
+          applyOnHealEffect(ctx, caster, skill, cfg, target);
+        } finally {
+          resolving.delete(skill.id);
+        }
       }
     }
-  } finally {
-    ctx.resolvingHealHooks = false;
   }
 }
 
