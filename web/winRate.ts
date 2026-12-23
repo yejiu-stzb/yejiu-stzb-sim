@@ -68,6 +68,15 @@ export interface WinRateStats {
   /** 参与均值场次的场均阵亡（卡片旁注用，不参与战损比计算） */
   meanMyDead: number;
   meanEnemyDead: number;
+  /** 场均损失兵力（初始 − 战后剩余，**含伤兵**；与只算阵亡的战损比不是一回事） */
+  meanMyLost: number;
+  meanEnemyLost: number;
+  /** 交换比 = 敌方总损失兵力 ÷ 我方总损失兵力（越大越好）；我方零损失时为 null */
+  exchangeRatio: number | null;
+  /** 我方战后平均剩余兵力占比（0~1） */
+  keepRate: number;
+  /** 平均回合数 */
+  meanRounds: number;
   /** 斩首（大营阵亡）决定的场次 */
   decapWin: number;
   decapLoss: number;
@@ -116,6 +125,10 @@ interface Tally {
   /** 参与战损比的那些场次的阵亡合计（旁注） */
   myDeadSum: number;
   enemyDeadSum: number;
+  myLostSum: number;
+  enemyLostSum: number;
+  myMaxSum: number;
+  roundsSum: number;
 }
 
 function emptyTally(): Tally {
@@ -135,6 +148,10 @@ function emptyTally(): Tally {
     deathRatioSkipped: 0,
     myDeadSum: 0,
     enemyDeadSum: 0,
+    myLostSum: 0,
+    enemyLostSum: 0,
+    myMaxSum: 0,
+    roundsSum: 0,
   };
 }
 
@@ -166,6 +183,12 @@ export interface PlayedBattle {
   myDead: number;
   /** 敌方本场阵亡兵力（同上） */
   enemyDead: number;
+  /** 损失兵力 = 初始 − 剩余（含伤兵），我方视角；手工构造的样本可省略 */
+  myLost?: number;
+  enemyLost?: number;
+  /** 我方初始总兵力 */
+  myMax?: number;
+  rounds?: number;
   /** 我方本场八回合总伤害 */
   myDamage: number;
   /** 我方本场前三回合伤害 */
@@ -210,6 +233,8 @@ export function playOne(
   const rightTroops = report.finalEnemyTroops.reduce((a, b) => a + b, 0);
   const myTroops = swap ? rightTroops : leftTroops;
   const enemyTroops = swap ? leftTroops : rightTroops;
+  const myMax = myTeam.reduce((a, g) => a + g.maxTroops, 0);
+  const enemyMax = enemyTeam.reduce((a, g) => a + g.maxTroops, 0);
   const dead = mapDeaths(
     report.finalMyDead.reduce((a, b) => a + b, 0),
     report.finalEnemyDead.reduce((a, b) => a + b, 0),
@@ -236,6 +261,10 @@ export function playOne(
     evenDraw: false,
     myDead: dead.my,
     enemyDead: dead.enemy,
+    myLost: Math.max(0, myMax - myTroops),
+    enemyLost: Math.max(0, enemyMax - enemyTroops),
+    myMax,
+    rounds: report.rounds,
     myDamage: raw.myDamage,
     first3,
     controlMine: raw.controlMine,
@@ -272,6 +301,10 @@ function absorbPlay(t: Tally, p: PlayedBattle): void {
   if (p.advDraw) t.advDraw += 1;
   if (p.disadvDraw) t.disadvDraw += 1;
   if (p.evenDraw) t.evenDraw += 1;
+  t.myLostSum += p.myLost ?? 0;
+  t.enemyLostSum += p.enemyLost ?? 0;
+  t.myMaxSum += p.myMax ?? 0;
+  t.roundsSum += p.rounds ?? 0;
   // 战损比：分母为 0 的场次跳过（不参与均值，也不计入旁注的场均阵亡）
   if (p.enemyDead > 0) {
     t.deathRatioSum += p.myDead / p.enemyDead;
@@ -312,6 +345,11 @@ function finalize(t: Tally, baseSeed: number, ms: number): WinRateStats {
     deathRatioSamples: samples,
     meanMyDead: samples > 0 ? t.myDeadSum / samples : 0,
     meanEnemyDead: samples > 0 ? t.enemyDeadSum / samples : 0,
+    meanMyLost: t.myLostSum / n,
+    meanEnemyLost: t.enemyLostSum / n,
+    exchangeRatio: t.myLostSum > 0 ? t.enemyLostSum / t.myLostSum : null,
+    keepRate: t.myMaxSum > 0 ? 1 - t.myLostSum / t.myMaxSum : 0,
+    meanRounds: t.roundsSum / n,
     decapWin: t.decapWin,
     decapLoss: t.decapLoss,
     advDraw: t.advDraw,

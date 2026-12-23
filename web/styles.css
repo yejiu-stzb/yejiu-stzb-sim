@@ -4633,6 +4633,38 @@ header.app .season-pick select:focus-visible { outline: 2px solid var(--gold-bri
 .yj-ch-table td.good b { color: #7fd17f; }
 .yj-ch-table td.bad b { color: #e0614f; }
 .yj-ch-total td { background: linear-gradient(90deg, rgba(201, 154, 58, .2), transparent); font-weight: 600; }
+/* 挑战结果：配置卡 + 总成绩 + 可展开的逐队表 */
+.yj-team { border: 1px solid var(--line-strong, #5a4a30); margin-bottom: 10px; }
+.yj-hc { display: flex; align-items: center; gap: 9px; padding: 8px 10px; }
+.yj-hc + .yj-hc { border-top: 1px solid rgba(201, 154, 58, .18); }
+.yj-hc-pos { flex: none; font-size: 12px; color: var(--gold, #c99a3a); }
+.yj-hc img { flex: none; width: 42px; height: 50px; object-fit: cover; object-position: 50% 18%; border-radius: 3px; }
+.yj-hc-b { flex: 1; min-width: 0; }
+.yj-hc-l { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; }
+.yj-hc-l b { display: block; font-size: 13.5px; color: var(--ink, #eee); }
+.yj-hc-l small, .yj-sum small, .yj-ch-o small { display: block; font-size: 11.5px; color: var(--color-text-muted, #c9bfa8); }
+.yj-hc-s { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.yj-hc-s i { font-style: normal; font-size: 12px; padding: 1px 6px; color: var(--ink, #eee); background: rgba(0, 0, 0, .32); border-radius: 3px; }
+.yj-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-bottom: 8px; background: var(--line-strong, #5a4a30); border: 1px solid var(--line-strong, #5a4a30); }
+.yj-sum > div { padding: 8px 10px; background: var(--color-surface); }
+.yj-sum b { font-size: 20px; color: var(--ink, #eee); font-variant-numeric: tabular-nums; }
+.yj-d { margin-left: 5px; font-style: normal; font-size: 11.5px; color: var(--color-text-muted, #c9bfa8); }
+.yj-d.up { color: #7fd17f; }
+.yj-d.down { color: #ec8474; }
+.yj-ch-prev { margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: var(--color-text-muted, #c9bfa8); }
+.yj-ch-main { font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+.yj-ch-main th:not(:first-child), .yj-ch-o td:not(:first-child) { text-align: right; white-space: nowrap; }
+.yj-ch-o { cursor: pointer; }
+.yj-ch-o button { width: 100%; min-height: 40px; padding: 0; font: inherit; font-size: 13.5px; text-align: left; color: var(--ink, #eee); background: none; border: 0; cursor: pointer; }
+.yj-ch-o button:focus-visible { outline: 1px solid var(--gold-bright, #f0d48a); outline-offset: 2px; }
+.yj-ch-x p { margin: 0 0 8px; font-size: 12px; line-height: 1.7; color: var(--color-text-muted, #c9bfa8); }
+.yj-ch-x .yj-team { margin-bottom: 4px; }
+.yj-sum .yj-d { display: block; margin-left: 0; }
+@media (max-width: 768px) {
+  .yj-ch-table .yj-ch-x td { padding-left: 0; padding-right: 0; }
+  .yj-hc-l { grid-template-columns: 1.1fr 1fr 1fr; gap: 4px; }
+  .yj-ch-x .yj-hc { gap: 7px; padding: 8px; }
+}
 .yj-ch-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .yj-lb-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .yj-lb-tabs .tagf { cursor: pointer; }
