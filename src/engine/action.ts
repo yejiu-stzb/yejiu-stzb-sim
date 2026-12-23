@@ -935,6 +935,8 @@ export interface CombatContext {
    * 缺省无窗口 = 赐剑长驱整场生效。可选字段：单元测试可省略。
    */
   skillRecastWindows?: Map<string, number>;
+  /** 正始之变窗口开启时已带未雨标记、被排除在本窗口外的友军（key = 施法者id:战法id） */
+  recastExcluded?: Map<string, Set<string>>;
   /**
    * 首次伤害 / 首次普通攻击强制选靶标记（定军山）：按**受标单位**记录，下一次匹配时判定并消耗。
    * 可选字段：单元测试可省略，执行时惰性初始化。
@@ -3739,6 +3741,14 @@ function inflictStatusCore(
   // 抵御（审时定计② / 七擒七纵）对**一类指挥的预备 / 延迟判定**不生效（用户口径）：战必断金 / 措手不及 /
   // 白衣渡江的预备怯战、帝临回光延迟围困等在窗口内既不掷判定，也不消耗七擒七纵的 7 次计数。
   const resistAllowed = !ctx.resolvingPreparedCommand;
+
+  // 本地补丁 2026-12-22（用户提供游戏内「长史」冲突说明）：「再次发动武将主动战法（跳过所有准备回合）」
+  // = 正始之变 / 未雨绸缪 / 赐剑长驱，冲突规则「任意类型不叠加」——已有该状态时，其他战法（含自身）
+  // 再施加于同一目标本次失效，不刷新、不延长。未雨这侧：已挂未雨标记，或已被正始/赐剑窗口覆盖 → 不挂。
+  if (type === 'repeat_strategy' && (target.statuses.some((s) => s.type === 'repeat_strategy') || allyRecastCovers(ctx, target))) {
+    ctx.events.push({ type: 'status_conflict', unitId: target.general.id, statusType: type, sourceSkillType, detail: '再次发动冲突（任意类型不叠加，已有再次发动状态），未生效' });
+    return;
+  }
   // 审时定计②：我军被施加挑衅/围困/控制时 → 按 rate 抵御（命中则该次施加整段取消）
   if (resistAllowed && triggerDebuffResist(ctx, target, type)) return;
 
@@ -4665,9 +4675,30 @@ function noteEnemyDamageThreshold(ctx: CombatContext, source?: UnitState): void 
         });
         ctx.skillRecastWindows ??= new Map();
         ctx.skillRecastWindows.set(key, ctx.currentRound + cfg.windowRounds);
+        // 再次发动「任意类型不叠加」（2026-12-22）：窗口开启时已挂未雨标记的友军，本窗口不受正始再次发动
+        const team = caster.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
+        ctx.recastExcluded ??= new Map();
+        ctx.recastExcluded.set(key, new Set(team.filter((u) => u.statuses.some((x) => x.type === 'repeat_strategy')).map((u) => u.general.id)));
       }
     }
   }
+}
+
+/** 目标此刻是否已被友军「再次发动」指挥（正始之变窗口 / 赐剑长驱）覆盖（未被排除） */
+function allyRecastCovers(ctx: CombatContext, target: UnitState): boolean {
+  const team = target.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
+  for (const caster of team) {
+    if (!caster.alive) continue;
+    for (const id of caster.general.commandSkillIds) {
+      const sk = resolveSkill(ctx, id);
+      if (sk?.type !== 'command' || !sk.allyRecast) continue;
+      if (!(sk.allyRecast.skillTypes ?? ['active']).includes('active')) continue;
+      if (!recastWindowActive(ctx, caster, sk)) continue;
+      if (ctx.recastExcluded?.get(`${caster.general.id}:${sk.id}`)?.has(target.general.id)) continue;
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -11046,8 +11077,9 @@ export function triggerAllyRecastCommands(
   cast: Skill,
   /** 追击战法再次发动的目标（追击由普攻命中触发，`executeSkillWithTargets` 不处理追击） */
   castTarget?: UnitState
-): void {
-  if (cast.type !== 'active' && cast.type !== 'pursuit') return; // 缺省只认主动（赐剑长驱）；正始之变含追击
+): boolean {
+  let recasted = false;
+  if (cast.type !== 'active' && cast.type !== 'pursuit') return false; // 缺省只认主动（赐剑长驱）；正始之变含追击
   const team = actor.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
   const enemies = actor.side === 'my' ? ctx.enemyTeam : ctx.myTeam;
   for (const caster of team) {
@@ -11061,6 +11093,7 @@ export function triggerAllyRecastCommands(
       if (!allowed.includes(cast.type)) continue;
       // 生效窗口（正始之变：敌军伤害达标后的那一回合内才生效；赐剑长驱未登记窗口 = 整场）
       if (!recastWindowActive(ctx, caster, skill)) continue;
+      if (ctx.recastExcluded?.get(`${caster.general.id}:${skill.id}`)?.has(actor.general.id)) continue;
       if (!cfg.everyCast) {
         ctx.allyRecastOnceKeys ??= new Set();
         const onceKey = `${ctx.currentRound}:${skill.id}:${caster.general.id}:${actor.general.id}`;
@@ -11084,6 +11117,7 @@ export function triggerAllyRecastCommands(
         morale,
       });
       if (!success) continue;
+      recasted = true;
       // 再次发动：跳过所有准备回合（直接执行输出）、重选目标，伤害/恢复按 factor 缩放
       const recast = {
         ...(structuredClone(cast) as Skill),
@@ -11108,6 +11142,7 @@ export function triggerAllyRecastCommands(
       runPostActiveCastHooks(ctx, actor, recast, { allowRecast: false });
     }
   }
+  return recasted;
 }
 
 /**

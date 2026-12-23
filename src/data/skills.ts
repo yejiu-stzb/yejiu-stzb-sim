@@ -7645,6 +7645,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
    * 官方：scripts/skill_extra.json id 200962（指挥 A / 距离 3 / 友军全体 / 兵种步；1 级 发动率 20% / 效果 25%）。
    * 入档判断：**下架** —— 再次发动几率 40%「受谋略属性影响」而官方未给成长系数 → 按基值不缩放 +
    *   登记 OFFLINE_MAIN_SKILLS，待反解确认后移出。
+   * 成长率（2026-12-22）：玩家实测阈值表 21 格（谋略 168.5 = 50% … 345.5 = 70%）全部吻合
+   *   几率 = 40% + (谋略 − 80) × 0.113%。
    * 引擎配套：
    *   ① 自身封禁用既有控制状态（犹豫 = 无法主动、怯战 = 无法普攻），准备阶段对自身施加 duration 999
    *      （与官方效果标签「犹豫(自身);怯战(自身)」一致；可被移除有害效果类战法净化）；
@@ -7667,8 +7669,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       { kind: 'inflict_status', status: { type: 'hesitation', duration: 999 } },
       { kind: 'inflict_status', status: { type: 'cowardice', duration: 999 } },
     ],
-    // 友军全体每回合首次成功释放主动战法后：40%（受谋略，成长率未确认 → 基值）再次发动，伤害/恢复 ×50%
-    allyRecast: { rate: 40, growthRate: 0.1, factor: 0.5 },
+    // 友军全体每回合首次成功释放主动战法后：40%（受谋略，成长 0.113/点）再次发动，伤害/恢复 ×50%
+    allyRecast: { rate: 40, growthRate: 0.113, factor: 0.5 },
   },
   /**
    * 僭号天子（袁术·群步 h790·指挥 S）：距离 3，我军全体。
