@@ -570,7 +570,8 @@ export function traitCombatModifiers(x: TraitCombatContext): TraitModifiers {
     // 「受到弓兵和步兵的策略伤害降低 15%」= 受击者减伤，见下
   }
   if (at.includes('文韬') && x.damageType === 'strategy' && x.round >= 3 && !x.isDot) caused += 0.15;
-  if (at.includes('直射') && !x.isDot) {
+  // 直射对持续伤害同样生效（详细战报：每次点火前都有直射 +8%～10%）
+  if (at.includes('直射')) {
     const base = x.skillType === 'command' ? 0 : 0.1;
     if (base > 0) caused += base - 0.02 * Math.max(0, x.distance - 1);
   }

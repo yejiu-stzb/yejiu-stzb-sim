@@ -134,7 +134,8 @@ describe('指挥免疫 · 指挥 DoT（黄月英 匠心不竭）', () => {
   const caster = () => makeGeneral('u', 'infantry', { speed: 200, strategy: 200, commandSkillIds: ['jiangxin_bujie'] });
 
   it('藤甲突击：恐慌不施加、也没有跳伤；目标仍出现在 skill_target 里（可选中、无效果）', () => {
-    const plain = run([caster()], [makeGeneral('e', 'infantry', { speed: 1 })]);
+    // 关掉设施：铁壁营「免疫首次伤害」会挡下准备阶段挂上的恐慌（详细战报证实），与指挥免疫无关
+    const plain = runBattle({ myTeam: [caster()], enemyTeam: [makeGeneral('e', 'infantry', { speed: 1 })], seed: 31, maxRounds: 8, facilities: false });
     const immune = run([caster()], [makeGeneral('e', 'infantry', { speed: 1, passiveSkillIds: [TENGJIA] })]);
 
     expect(statusOn(plain, 'e', 'panic').length).toBeGreaterThan(0);

@@ -9,7 +9,7 @@
  * `triggerAfterEnemyActWatch`），不依赖战法发动率 RNG 结果。
  */
 import { describe, it, expect } from 'vitest';
-import { triggerAfterEnemyActWatch } from '../src/engine/action';
+import { triggerAfterEnemyActWatch, triggerDelayedOutputs } from '../src/engine/action';
 import type { CombatContext } from '../src/engine/action';
 import type { General, Skill, UnitState } from '../src/engine/types';
 import { Rng } from '../src/engine/rng';
@@ -103,7 +103,7 @@ function triggerEvent(ctx: CombatContext) {
 }
 
 describe('敌军行动后监听（afterEnemyAct）', () => {
-  it('命中：对被监听敌军自身挂 statuses[抽中]（犹豫，duration 1，来源战法 = 俭仪蹈和）', () => {
+  it('命中：被监听敌军在**下一回合开始**才陷入 statuses[抽中]（犹豫，duration 1，来源战法 = 俭仪蹈和）', () => {
     const { ctx, atk } = setup();
     stubRng(ctx, true, 0);
     triggerAfterEnemyActWatch(ctx, atk, 'active');
@@ -114,6 +114,10 @@ describe('敌军行动后监听（afterEnemyAct）', () => {
     expect(ev?.baseRate).toBe(50);
     expect(ev?.targetId).toBe('a'); // 判定目标 = 行动者本人
 
+    expect(atk.statuses.length).toBe(0); // 当回合不生效
+    triggerDelayedOutputs(ctx, 1);
+    expect(atk.statuses.length).toBe(0);
+    triggerDelayedOutputs(ctx, 2);
     const st = atk.statuses.find((s) => s.type === 'hesitation');
     expect(st?.type).toBe('hesitation');
     expect(st && 'remaining' in st ? st.remaining : null).toBe(1);
@@ -125,8 +129,22 @@ describe('敌军行动后监听（afterEnemyAct）', () => {
     const { ctx, atk } = setup();
     stubRng(ctx, true, 1);
     triggerAfterEnemyActWatch(ctx, atk, 'basic');
+    triggerDelayedOutputs(ctx, 2);
     expect(atk.statuses.some((s) => s.type === 'cowardice')).toBe(true);
     expect(atk.statuses.some((s) => s.type === 'hesitation')).toBe(false);
+  });
+
+  it('审时定计在判定成功的当刻触发，控制真正生效时不重复触发', () => {
+    const { ctx, atk, holder } = setup();
+    holder.general.commandSkillIds.push('shenshi_dingji');
+    ctx.skills.set('shenshi_dingji', SKILL_REGISTRY['shenshi_dingji']);
+    stubRng(ctx, true, 0);
+    const count = () => ctx.events.filter((e) => e.type === 'skill_trigger' && e.skillId === 'shenshi_dingji').length;
+    triggerAfterEnemyActWatch(ctx, atk, 'active');
+    expect(count()).toBe(1);
+    triggerDelayedOutputs(ctx, 2);
+    expect(count()).toBe(1);
+    expect(atk.statuses.some((s) => s.type === 'hesitation')).toBe(true);
   });
 
   it('士气修正：士气 120 → 当前生效几率 56%（50 × 1.12）', () => {

@@ -1367,7 +1367,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
       },
     ],
   },
-  /** 强势（张春华主战法）：主动战法，40%，使敌军群体进行攻击时的伤害降低 48%（受谋略，成长率 0.225/点），并使其陷入犹豫状态，无法发动主动战法，持续 2 回合 */
+  /** 强势（张春华主战法）：主动战法，40%，使敌军群体进行**攻击**时的伤害降低 48%（只降攻击伤害，不降策略伤害；受谋略，成长率 0.225/点），并使其陷入犹豫状态，无法发动主动战法，持续 2 回合 */
   qiangshi: {
     id: 'qiangshi',
     name: '强势',
@@ -1379,7 +1379,7 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
     targetSide: 'enemy',
     tags: ['damage_boost', 'hesitation'],
     output: [
-      { kind: 'inflict_status', status: { type: 'damage_boost', rate: -0.48, duration: 2, direction: 'caused', strategyScaled: true, growthRate: 0.225 } },
+      { kind: 'inflict_status', status: { type: 'damage_boost', damageType: 'physical', rate: -0.48, duration: 2, direction: 'caused', strategyScaled: true, growthRate: 0.225 } },
       { kind: 'inflict_status', status: { type: 'hesitation', duration: 2 } },
     ],
   },
@@ -12416,9 +12416,8 @@ export const SKILL_REGISTRY: Record<string, Skill> = {
    *   - 控制几率 = prob_max = **50%**（1 级 25%）；
    *   - 持续 3 回合 = 官方「前 3 回合」。
    *
-   * 控制时长取 **1 回合**：官方「下一回合」为凭（包内子技能 available_round=2 与文案冲突，按「有文案数值以文案为准」
-   * 处理并登记待拍板）。引擎语义上 duration 1 施加于目标**行动之后**，下一次行动开始先递减到 0 但本次仍生效
-   * （action.ts markStatusesOnActStart 第 2 组口径）→ 恰好等于「下一回合」被锁，随后移除。
+   * 控制时长取 **1 回合**，且排到**下一回合开始**才施加（官方「使自身在下一回合随机陷入」；详细战报核对）。
+   * 「敌军陷入负面时」的联动（审时定计）在判定成功的当刻触发，增伤落在本回合。
    *
    * 引擎配套：本战法新增 `afterEnemyAct` 钩子（types.ts）+ `triggerAfterEnemyActWatch`（action.ts，
    * 主动释放后 / 普通攻击后各调一次），属性段复用 `inflict_status.targetPick` 的

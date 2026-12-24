@@ -293,6 +293,16 @@ describe('陈寿·出师·持重（统率提升 → 属性 / 成长率）', () =
     expect(withCs.strategy).toBe(Math.round(96 + 39 * 1.5));
   });
 
+  it('buildGeneral：刘秀带持重 → 与游戏内 40 级弹窗一致（攻 153→169、防 153→167、谋 +18，统率 3.5→4）', () => {
+    const plain = buildGeneral('h841', [], {}, '大营', 0, 40, 120, undefined, undefined, null, undefined);
+    const withCs = buildGeneral('h841', [], {}, '大营', 0, 40, 120, undefined, undefined, null, CHIZHONG);
+    expect([plain.cost, plain.attack, plain.defense]).toEqual([3.5, 153, 153]);
+    expect([withCs.cost, withCs.attack, withCs.defense]).toEqual([4, 169, 167]);
+    // 游戏内 227→245 含 40 点加谋略的自由属性点
+    expect([plain.strategy + 40, withCs.strategy + 40]).toEqual([227, 245]);
+    expect(withCs.speed).toBe(plain.speed);
+  });
+
   it('prepass 幂等：构造期已应用后不再二次 +0.5', () => {
     const g = buildGeneral('h4', [], {}, '前锋', 0, 40, 120, undefined, undefined, null, CHIZHONG);
     expect(g.cost).toBe(2.5);

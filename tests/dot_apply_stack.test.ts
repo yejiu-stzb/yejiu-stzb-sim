@@ -191,4 +191,24 @@ describe('DoT 施加时叠层（挂状态即造成伤害，用户 2026-11-08 口
       expect(layers(ally, 'strategy_buff'), type).toBe(1);
     }
   });
+
+  it('伤害率和冻结谋略都按叠层后的谋略算（真实战报：首跳就用叠层后的谋略）', () => {
+    const { ctx, target, ally } = field(true);
+    // 引擎正式路径：伤害率先按叠层前谋略 150 缩放，再带上 rescale 交给施加步骤
+    inflictStatus(
+      ctx,
+      target,
+      { type: 'burning', rate: 244, duration: 2, growthRate: 1.35, sourceStrategy: 150, rescale: { base: 150, growthRate: 1.35 } } as unknown as CreateStatus,
+      'pursuit',
+      'probe_rescale',
+      'ally'
+    );
+    const dot = target.statuses.find((s) => s.type === 'burning') as Extract<Status, { type: 'burning' }>;
+    const layer = ally.statuses.find((s) => s.type === 'strategy_buff') as unknown as { amount: number };
+    const after = 150 + layer.amount;
+    expect(layer.amount).toBeGreaterThan(20);
+    expect(dot.sourceStrategy).toBeCloseTo(after, 5);
+    expect(dot.rate).toBeGreaterThanOrEqual(Math.floor(150 + 1.35 * (after - 80)));
+    expect('rescale' in dot).toBe(false);
+  });
 });

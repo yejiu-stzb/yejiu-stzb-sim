@@ -603,3 +603,40 @@ describe('持节镇西：战斗级（40级面板）', () => {
     }
   });
 });
+
+describe('持节镇西：每层按卫瓘当前总属性（详细战报核对）', () => {
+  const layer = (bonus: number[]) => {
+    const ctx = makeCtx();
+    const wg = makeUnit('weiguan', { position: '中军', strategy: 200 });
+    wg.general.commandSkillIds = ['chijie_zhenxi'];
+    const ally = makeUnit('ally', { position: '大营' });
+    const foe = enemy('e1');
+    ctx.myTeam = [wg, ally];
+    ctx.enemyTeam = [foe];
+    triggerCommandSkills(ctx, wg);
+    for (const amount of bonus) {
+      wg.statuses.push({ type: 'strategy_buff', remaining: 9, amount, appliedRound: 0, sourceSkillType: 'command', sourceSkillId: `probe${amount}` } as never);
+    }
+    const burn = (id: string) =>
+      inflictStatus(ctx, foe, { type: 'burning', rate: 100, duration: 1, growthRate: 0 } as unknown as CreateStatus, 'active', id, 'ally');
+    burn('p1');
+    return { ctx, wg, ally, foe };
+  };
+
+  it('加成算进去：总谋略 241.4 → 每层 46.2', () => {
+    expect(buffAmount(layer([41.4]).ally, 'strategy_buff')).toBeCloseTo(46.2, 5);
+  });
+
+  it('被减谋略时变小：总谋略 177.4 → 每层 36.6', () => {
+    expect(buffAmount(layer([-22.6]).ally, 'strategy_buff')).toBeCloseTo(36.6, 5);
+  });
+
+  it('卫瓘自己叠出来的层不会反过来抬高每层数值', () => {
+    const { ctx, wg, foe, ally } = layer([]);
+    for (const id of ['w1', 'w2']) {
+      inflictStatus(ctx, foe, { type: 'burning', rate: 100, duration: 1, growthRate: 0 } as unknown as CreateStatus, 'active', id, 'weiguan');
+    }
+    expect(buffLayers(wg, 'strategy_buff')).toBe(2);
+    expect(buffAmount(wg, 'strategy_buff')).toBeCloseTo(2 * buffAmount(ally, 'strategy_buff'), 5);
+  });
+});

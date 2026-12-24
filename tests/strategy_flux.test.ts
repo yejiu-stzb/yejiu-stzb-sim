@@ -199,7 +199,7 @@ describe('敛微穷极 · 策略伤害浮动（数据 = 包内 6 档表）', () 
 });
 
 describe('敛微穷极 · 每击伤害率 = 基础率 × 档位内随机系数', () => {
-  it('第 1 回合：系数落在 80~165，事件写 damageRate 与 rateFlux，且同回合多次施放不重复', () => {
+  it('第 1 回合：系数落在 80~165，事件写 damageRate 与 rateFlux，且同一武将同回合只掷一次', () => {
     const { ctx, caster, pals, foes } = scene({ flux: true, strategy: 180 });
     for (let i = 0; i < 5; i++) cast(ctx, caster, pals, foes);
     const hits = strategyHits(ctx);
@@ -216,8 +216,16 @@ describe('敛微穷极 · 每击伤害率 = 基础率 × 档位内随机系数',
       expect(Math.abs(h.damageRate! - expected)).toBeLessThan(0.2);
       factors.push(factor);
     }
-    // 浮动真的在动：同一回合 5 次不会全是同一个系数
-    expect(new Set(factors).size).toBeGreaterThan(1);
+    // 真实详细战报：同一武将同一回合各跳浮动值全部相同；换回合才重掷
+    expect(new Set(factors).size).toBe(1);
+    ctx.currentRound = 2;
+    cast(ctx, caster, pals, foes);
+    ctx.currentRound = 1;
+    cast(ctx, caster, pals, foes);
+    const later = strategyHits(ctx).slice(5).map((h) => h.rateFlux!);
+    const pos = (f: { low: number; high: number; factor: number }) => (f.factor - f.low) / (f.high - f.low);
+    expect(Math.abs(pos(later[0]) - pos(hits[0].rateFlux!))).toBeGreaterThan(0.01);
+    expect(later[1].factor).toBe(factors[0]);
   });
 
   it('第 6 回合：区间收敛到一点，系数恒为 127.5%、伤害率恒为 255%', () => {
@@ -309,7 +317,7 @@ describe('敛微穷极 · 详情战报（runBattle 真事件流）', () => {
   }
 
   it('每条策略伤害都带伤害率；浮动生效的还带本回合区间，区间随时间单调收敛', () => {
-    const report = run(2); // 本地补丁 2026-12-02：楚歌四起改 2-3 目标后 RNG 序列变了，种子 7→2
+    const report = run(13); // 种子 7→2→13：浮动改为每人每回合一掷后随机序列变了，2 号局第 6 回合后没有策略伤害
     const hits = report.events.filter(
       (e): e is Extract<BattleEvent, { type: 'damage' }> => e.type === 'damage' && e.damageType === 'strategy'
     );

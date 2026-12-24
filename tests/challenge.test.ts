@@ -16,15 +16,24 @@ describe('一键挑战对手清单', () => {
     }
   });
 
-  it('挑战野韭 = 「野韭·」阵容，全是 50 级，甘宁满红', () => {
+  it('挑战野韭 = 现役 4 队，全是 50 级；同一账号不重复用武将和战法，统率不超 10', () => {
     const yj = challengeOpponents('yejiu');
-    expect(yj.length).toBeGreaterThanOrEqual(3);
+    expect(yj.map((p) => p.name.slice(0, 5))).toEqual(['野韭·刘秀', '野韭·曹彰', '野韭·荀彧', '野韭·刘备']);
+    const heroes = yj.flatMap((p) => p.slots.map((s) => s.heroId));
+    const skills = yj.flatMap((p) => p.slots.flatMap((s) => s.extraSkillIds));
+    expect(new Set(heroes).size).toBe(12);
+    expect(skills).toHaveLength(24);
+    expect(new Set(skills).size).toBe(24);
     for (const p of yj) {
-      expect(p.name.startsWith('野韭·')).toBe(true);
-      for (const s of p.slots) {
+      let cost = 0;
+      p.slots.forEach((s, i) => {
         expect(s.level).toBe(50);
-        if (s.heroId === 'h34') expect(s.redness).toBe(5);
-      }
+        expect(s.treasure).toBeTruthy();
+        const g = buildGeneralForSlot(s, (['大营', '中军', '前锋'] as const)[i], 120, 'classic')!;
+        // 持重的 +0.5 已计入 g.cost（建将时按表替换）；争先的 −0.5 开战前才结算，这里手动减
+        cost += g.cost - (s.chenshou?.featureId === 'cs_106002' ? 0.5 : 0);
+      });
+      expect(cost, p.name).toBeLessThanOrEqual(10);
     }
   });
 });

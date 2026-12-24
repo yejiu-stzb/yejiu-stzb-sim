@@ -787,7 +787,12 @@ function strategyFluxHit(
   const flux = getStatus(unit, 'strategy_flux');
   if (!flux || flux.type !== 'strategy_flux') return undefined;
   const step = fluxStepAt(flux.steps, ctx.currentRound);
-  const factor = step.low + (step.high - step.low) * ctx.rng.next();
+  // 每人每回合只掷一次（详细战报：同一武将同一回合各跳浮动值全部相同）
+  const rolls = (ctx.fluxRolls ??= new Map<string, number>());
+  const rollKey = `${ctx.currentRound}:${unit.general.id}`;
+  let roll = rolls.get(rollKey);
+  if (roll === undefined) rolls.set(rollKey, (roll = ctx.rng.next()));
+  const factor = step.low + (step.high - step.low) * roll;
   return { low: step.low, high: step.high, factor: round1(factor) };
 }
 
@@ -836,6 +841,8 @@ export interface CombatContext {
   lockedCommands: LockedCommand[];
   /** 常驻伤害前叠层 buff（持节镇西）：准备阶段对友军全体注册，友军每次造成/受到伤害前按层叠属性 */
   stackBuffs: StackBuffEffect[];
+  /** 策略伤害浮动（敛微穷极）本回合掷出的位置，键 = 回合:武将 */
+  fluxRolls?: Map<string, number>;
   /** 我军全体「普攻命中后」钩子（合纵连横）：准备阶段按锁定友军逐单位注册（可选，惰性初始化） */
   basicHitProcs?: BasicHitProcEffect[];
   /** 当前回合数（预备怯战/延迟结算判定用） */
@@ -1059,6 +1066,18 @@ export interface CombatContext {
   resolvingMoraleRaise?: boolean;
   /** 「特殊负面效果前」判定重入保护（审时定计）：判定段自身挂负面时不回灌 */
   resolvingSpecialDebuff?: boolean;
+  /**
+   * 排到指定回合开始时才施加的状态（俭仪蹈和「使自身在**下一回合**陷入犹豫 / 怯战」）。
+   * 由 `triggerAfterEnemyActWatch` 登记，`triggerDelayedOutputs` 在 `atRound` 回合开始时结算。
+   */
+  scheduledStatuses?: Array<{
+    atRound: number;
+    target: UnitState;
+    status: Parameters<typeof inflictStatus>[2];
+    sourceSkillType: Parameters<typeof inflictStatus>[3];
+    sourceSkillId: string;
+    sourceUnitId: string;
+  }>;
   /**
    * 「一类指挥预备/延迟判定」窗口（用户口径）：`triggerPreparedEffectOnAct`（roundRepeat 预备负面）与
    * `triggerDelayedOutputs`（一类指挥 delayedOutput/delayedOutputs 延迟结算）执行期间施加的状态，视为
@@ -1553,7 +1572,7 @@ function triggerStrategyAdjacentBonus(
           attackerStrategy: effectiveStat(source, 'strategy'),
           attackerTroops: source.troops,
           targetDefense: raw.general.defense,
-          targetStrategy: raw.general.strategy,
+          targetStrategy: strategyTargetStrategy(source, raw),
           mult: buffMult(causedMult, takenMult, reduce),
         },
         ctx.rng
@@ -1648,7 +1667,25 @@ function stackBeforeDelayedStrategy(
   }
 }
 
+/** 结算排到本回合开始的状态（「下一回合陷入犹豫 / 怯战」）；登记时已触发过的「陷入负面」联动不再重复触发 */
+function applyScheduledStatuses(ctx: CombatContext, round: number): void {
+  const queue = ctx.scheduledStatuses;
+  if (!queue?.length) return;
+  ctx.scheduledStatuses = queue.filter((s) => s.atRound > round);
+  for (const s of queue) {
+    if (s.atRound !== round || !s.target.alive) continue;
+    const prev = ctx.resolvingSpecialDebuff;
+    ctx.resolvingSpecialDebuff = true;
+    try {
+      inflictStatus(ctx, s.target, s.status, s.sourceSkillType, s.sourceSkillId, s.sourceUnitId);
+    } finally {
+      ctx.resolvingSpecialDebuff = prev;
+    }
+  }
+}
+
 export function triggerDelayedOutputs(ctx: CombatContext, round: number): void {
+  applyScheduledStatuses(ctx, round);
   for (const l of ctx.lockedCommands) {
     const { skill } = l;
     if (skill.phase !== 'prep') continue;
@@ -2425,7 +2462,7 @@ function computeStoredDamage(
         attackerStrategy: effStrategy,
         attackerTroops: caster.troops,
         targetDefense: damageType === 'physical' ? physicalTargetDefense(caster, target) : target.general.defense,
-        targetStrategy: target.general.strategy,
+        targetStrategy: strategyTargetStrategy(caster, target),
         // 乘区 = 1：增减伤与兵种克制都在打出那一刻（triggerDelayedOutputs）现算
         mult: 1,
       },
@@ -2672,6 +2709,15 @@ function healDamageSource(
 }
 
 /**
+ * 持节镇西每层数值取携带者的**当前总属性**（设施 / 阵营 / 兵种 / 宝物 / 增减益都算，被减谋略会随之变小），
+ * 只剔除本战法自己叠出来的层（详细战报：总谋略 241.4 → 每层 46.2；被减到 177.4 / 166 → 36.6 / 34.9）。
+ */
+function stackBuffBaseAttr(eff: StackBuffEffect, caster: UnitState, attr: 'attack' | 'defense' | 'strategy'): number {
+  const statuses = caster.statuses.filter((s) => !('sourceSkillId' in s && s.sourceSkillId === eff.skillId));
+  return effectiveStat({ ...caster, statuses }, attr);
+}
+
+/**
  * 常驻伤害前叠层（持节镇西）：友军每次造成攻击伤害前 → 出手方叠攻击；造成策略伤害前 → 出手方叠谋略；
  * 受到伤害前 → 受击者叠防御。攻击/策略/DoT/诅咒/引燃均走此入口。
  * 只作用于持有者的友军（同侧，含持有者自身）。每层各自持续 1 回合（回合结束掉 1 层），至多 maxStacks 层；
@@ -2692,7 +2738,7 @@ function triggerStackBuff(
       const cfg = damageType === 'physical' ? eff.config.onAttack : eff.config.onStrategy;
       if (cfg) {
         // 攻击 buff 按持有者攻击缩放；谋略 buff 按持有者谋略缩放
-        const baseAttr = damageType === 'physical' ? caster.general.attack : caster.general.strategy;
+        const baseAttr = stackBuffBaseAttr(eff, caster, damageType === 'physical' ? 'attack' : 'strategy');
         // 四舍五入保留一位小数（社区阈值表口径；实战详情 46.2 / 49.7）
         const amount = Math.round((cfg.perStack + cfg.growthRate * (baseAttr - 80)) * 10) / 10;
         addStackLayer(ctx, actor, damageType === 'physical' ? 'attack_buff' : 'strategy_buff', amount, eff);
@@ -2700,7 +2746,7 @@ function triggerStackBuff(
     }
     // 两类伤害都 → 受击者叠防御（只对持有者友军生效）
     if (target.side === caster.side && eff.config.onDefense) {
-      const amount = Math.round((eff.config.onDefense.perStack + eff.config.onDefense.growthRate * (caster.general.defense - 80)) * 10) / 10;
+      const amount = Math.round((eff.config.onDefense.perStack + eff.config.onDefense.growthRate * (stackBuffBaseAttr(eff, caster, 'defense') - 80)) * 10) / 10;
       addStackLayer(ctx, target, 'defense_buff', amount, eff);
     }
   }
@@ -3711,6 +3757,49 @@ function purgeControlsCoveredByImmunity(
   }
 }
 
+/**
+ * 大赏三军 × 敛微穷极（本地补丁 2026-12-23，用户指出 + 详细战报核对）：
+ * 官方把大赏「攻击和策略攻击时的伤害提高」记成两条效果（531 造成攻击伤害 / 533 造成策略伤害），
+ * 敛微的策略增伤同为 533，且两者都是指挥战法 → **策略维冲突、整条取较高**，大赏的攻击维照常生效。
+ * 只在两者同在一名武将身上时把大赏拆成两维；其余情况大赏仍是「全域」一条，与始计 / 奋疾先登等
+ * 指挥增伤的既有冲突口径不变。「取较高」沿用本文件增伤冲突的通用口径（战报里未见两者同队的实例）。
+ * 返回 true = 本次施加已在此处理完毕。
+ */
+function resolveDashangLianwei(
+  ctx: CombatContext,
+  target: UnitState,
+  create: Extract<CreateStatus, { type: 'damage_boost' }>,
+  sourceSkillType: SkillType,
+  sourceSkillId: string,
+  casterId?: string
+): boolean {
+  const DASHANG = 'dashang_sanjun';
+  const LIANWEI = 'lianwei_qiongji';
+  if (sourceSkillId !== DASHANG && sourceSkillId !== LIANWEI) return false;
+  const otherId = sourceSkillId === DASHANG ? LIANWEI : DASHANG;
+  const other = target.statuses.find((s) => s.type === 'damage_boost' && s.sourceSkillId === otherId);
+  if (!other || other.type !== 'damage_boost') return false;
+  const higher = Math.max(create.rate, other.rate);
+  if (sourceSkillId === DASHANG) {
+    pushStatus(ctx, target, { ...create, damageType: 'physical' }, sourceSkillType, sourceSkillId, casterId);
+    if (create.rate > other.rate) {
+      target.statuses = target.statuses.filter((s) => s !== other);
+      pushStatus(ctx, target, { ...create, damageType: 'strategy' }, sourceSkillType, sourceSkillId, casterId);
+    }
+  } else if (create.rate > other.rate) {
+    other.damageType = 'physical';
+    pushStatus(ctx, target, create, sourceSkillType, sourceSkillId, casterId);
+  }
+  ctx.events.push({
+    type: 'status_conflict',
+    unitId: target.general.id,
+    statusType: 'damage_boost',
+    sourceSkillType,
+    detail: `策略增伤冲突（大赏三军与敛微穷极同为指挥战法），数值取较高 ${higher}`,
+  });
+  return true;
+}
+
 /** 施加状态（带冲突判定）：
  *  规则：先判战法类型（被动/指挥/主动/追击），再判非「伤害」标签是否冲突
  *  - 同一战法重复触发（同源重挂）：**数值型默认刷新**（数值替换、remaining 取 max，不累加）；
@@ -3999,16 +4088,34 @@ function inflictStatusCore(
       return;
     }
     const caster = casterId ? castUnit(ctx, casterId) : undefined;
+    // 敌方持续伤害挂上那一刻即「造成一次伤害」：规避整段挡下（状态不挂、耗 1 层）；攻击方无视规避标记在此消耗
+    if (caster && caster.side !== target.side && (type === 'burning' || type === 'panic' || type === 'sorcery')) {
+      const ignoring = caster.statuses.some((s) => s.type === 'ignore_evasion' && s.requireBasicBoostOver == null && (s.throughRound == null || ctx.currentRound <= s.throughRound));
+      const layered = (getStatus(target, 'evasion')?.stacks ?? 0) > 0;
+      // 七擒七纵在挂上时判定并计次（有规避层且未被无视时，由 consumeEvasion 内部判定，避免重复计次）
+      const guarded = (ignoring || !layered) && resolveInstanceGuard(ctx, target, 'damage');
+      if (guarded && !ignoring) return;
+      if (consumeEvasion(ctx, target, caster.general.id)) return;
+    }
     let stored: DotStoredDamage | undefined;
     let appliedCreate: CreateStatus = create;
     if (caster) {
-      const dotCreate = create as Extract<CreateStatus, { type: 'sorcery' | 'burning' | 'panic' | 'unrest' | 'curse' | 'ignite' }>;
+      const { rescale, ...plain } = create as CreateStatus & { rescale?: { base: number; growthRate: number } };
+      let dotCreate = plain as Extract<CreateStatus, { type: 'sorcery' | 'burning' | 'panic' | 'unrest' | 'curse' | 'ignite' }>;
+      appliedCreate = dotCreate;
       // 持节镇西叠层：**挂状态即造成伤害**（用户 2026-11-08 口径）—— 持续伤害只是等条件触发兑现，
       // 所以施加这一刻就该先结算「造成伤害前」的叠层，再用叠层后的属性/增减伤冻结本次伤害。
       // 战报证据（黄盖【烈火焚舟】触发燃烧）：【持节镇西】使【黄盖】谋略提高 31.6 → 该次造成伤害共计提升 114%
       // → 最后才是「【曹操】的燃烧效果已施加」。旧实现在这里漏了叠层，冻结用的是叠层前谋略。
       // 动摇（unrest）是物理 DoT → 叠攻击；其余 DoT 一律谋略。
+      const stratBefore = effectiveStat(caster, 'strategy');
       triggerStackBuff(ctx, caster, target, dotCreate.type === 'unrest' ? 'physical' : 'strategy');
+      // 叠层后谋略变了 → 伤害率与冻结谋略都按叠层**后**重算（8 场黄盖详细战报：首跳用的就是叠层后的谋略）
+      const stratAfter = effectiveStat(caster, 'strategy');
+      if (rescale && dotCreate.type !== 'unrest' && stratAfter !== stratBefore) {
+        dotCreate = { ...dotCreate, rate: roundRate(scaledValue(rescale.base, rescale.growthRate, stratAfter)), sourceStrategy: stratAfter };
+        appliedCreate = dotCreate;
+      }
       // 谋略类 DoT 同样吃「策略伤害浮动」（用户 2026-10-24 报障：燃烧伤害率不随刘徽变化）；
       // 动摇是物理 DoT，不参与。DoT 在挂上时冻结，所以系数取施加当回合的档位。
       let dotRate = dotCreate.rate;
@@ -4070,6 +4177,8 @@ function inflictStatusCore(
 
   // 增减伤方向：damage_boost 按方向匹配（造成侧与受到侧各自独立，不互相冲突/累加）
   const boostDir = type === 'damage_boost' ? (create.type === 'damage_boost' ? (create.direction ?? 'taken') : undefined) : undefined;
+
+  if (create.type === 'damage_boost' && resolveDashangLianwei(ctx, target, create, sourceSkillType, sourceSkillId, casterId)) return;
 
   // 同一战法此前施加过的同名效果（damage_boost 需同方向且过滤维一致；
   // 方圆普攻减伤 vs 主动/追击增伤是两段独立效果，不得把 rate 累成 −0.032）
@@ -6435,9 +6544,11 @@ function physicalTargetDefense(attacker: UnitState, target: UnitState, ignoresDe
   return applyIgnoreDef(effectiveStat(target, 'defense'), ignore);
 }
 
-/** 策略伤害结算用的目标谋略：按攻击方「策略轨」ignore_def 比例折减（统军畏慎「无视敌方 60% 谋略属性」）。 */
+/**
+ * 策略伤害结算用的目标谋略：取**生效谋略**（含减谋 / 加谋、阵营、兵种加成，与物理侧的目标防御同口径），不低于 0；再按攻击方「策略轨」ignore_def 比例折减（统军畏慎「无视敌方 60% 谋略属性」）。
+ */
 function strategyTargetStrategy(attacker: UnitState | undefined, target: UnitState): number {
-  const base = target.general.strategy;
+  const base = Math.max(0, effectiveStat(target, 'strategy'));
   if (!attacker) return base;
   const ignore = sumRates(
     attacker.statuses.filter(
@@ -8209,7 +8320,7 @@ function triggerDapingActStart(ctx: CombatContext, actor: UnitState): void {
 /**
  * 「敌军行动后」监听（卞夫人【俭仪蹈和】`afterEnemyAct`）：
  * 施法者**锁定的敌军**每成功发动主动战法 / 打出普通攻击后，由存活施法者按 `chance` 判定一次
- * （走士气修正），命中则使**该敌军自身**随机陷入 `statuses` 中的 1 种。
+ * （走士气修正），命中则使**该敌军自身**在**下一回合**随机陷入 `statuses` 中的 1 种。
  * 与 `afterAllyCast` 方向相反：监听者位于发动者的**敌方**阵容。
  */
 export function triggerAfterEnemyActWatch(ctx: CombatContext, actor: UnitState, kind: 'active' | 'basic'): void {
@@ -8242,8 +8353,18 @@ export function triggerAfterEnemyActWatch(ctx: CombatContext, actor: UnitState, 
       });
       if (!success) continue;
       const pick = cfg.statuses[ctx.rng.int(cfg.statuses.length)];
-      inflictStatus(ctx, actor, pick, skill.type, skill.id, holder.general.id);
+      // 官方「使自身在**下一回合**陷入犹豫 / 怯战」：控制排到下一回合开始时施加；
+      // 但审时定计这类「敌军陷入负面时」的联动，实战详细战报是在判定成功的当刻就掷（增伤落在本回合）。
+      triggerSpecialDebuffBefore(ctx, actor, pick.type);
       if (!actor.alive) return;
+      (ctx.scheduledStatuses ??= []).push({
+        atRound: ctx.currentRound + 1,
+        target: actor,
+        status: pick,
+        sourceSkillType: skill.type,
+        sourceSkillId: skill.id,
+        sourceUnitId: holder.general.id,
+      });
     }
   }
 }
@@ -9599,7 +9720,7 @@ function executeSkillOutputs(
                   attackerStrategy: effectiveStat(rider, 'strategy'),
                   attackerTroops: rider.troops,
                   targetDefense: def,
-                  targetStrategy: t.general.strategy,
+                  targetStrategy: strategyTargetStrategy(rider, t),
                   mult: buffMult(causedMult, takenMult, reduce),
                 },
                 ctx.rng
@@ -10096,7 +10217,10 @@ function executeSkillOutputs(
                   rate: newRate,
                   duration: out.detonate.duration,
                   ...(create.type === 'unrest' ? { sourceAttack: effAttack } : { sourceStrategy: effStrategy }),
+                  ...(create.type === 'unrest' ? {} : { rescale: { base: out.detonate.rate, growthRate: out.detonate.growthRate ?? create.growthRate ?? 0 } }),
                 } as unknown as CreateStatus;
+                // 无视规避标记覆盖本次引爆的全部目标，结束时才消耗
+                const igMark = caster.statuses.find((s) => s.type === 'ignore_evasion' && s.throughRound == null && s.requireBasicBoostOver == null);
                 if (t.alive) {
                   inflictStatus(ctx, t, burnCreate, skill.type, skill.id, caster.general.id);
                 }
@@ -10104,6 +10228,7 @@ function executeSkillOutputs(
                   const team = t.side === 'my' ? ctx.myTeam : ctx.enemyTeam;
                   for (const adj of adjacentUnits(t, team)) {
                     if (!adj.alive) continue;
+                    if (igMark && !caster.statuses.includes(igMark)) caster.statuses.push(igMark);
                     inflictStatus(ctx, adj, burnCreate, skill.type, skill.id, caster.general.id);
                   }
                 }
@@ -10132,6 +10257,7 @@ function executeSkillOutputs(
               ...create,
               rate: scaled,
               ...(create.type === 'unrest' ? { sourceAttack: effAttack } : { sourceStrategy: effStrategy }),
+              ...(create.type === 'unrest' ? {} : { rescale: { base: create.rate, growthRate: create.growthRate } }),
             } as unknown as CreateStatus, skill.type, skill.id, caster.general.id);
           } else if (create.type === 'taunt') {
             // 挑衅：强制目标普攻施法者，targetId 填施法者 id
@@ -11667,8 +11793,16 @@ function triggerPursuitSkill(
   });
   // 势无虚动：「下一次追击增伤」的消耗点是**追击战法发动**（不要求该战法有直接伤害段）
   const pursuitBoostSnap = snapshotPursuitBoostCharges(unit);
-  executeSkillOutputs(ctx, unit, skill, targets);
+  executeSkillOutputs(ctx, unit, skill, targets.slice(0, 1));
   consumePursuitBoostOnCast(unit, pursuitBoostSnap);
+  // 迸发额外的那次追击：同样先「试图发动追击」（势无虚动重新给增伤与无视规避）再结算
+  for (const extra of targets.slice(1)) {
+    if (!unit.alive || !extra.alive) continue;
+    triggerPursuitAttemptHooks(ctx, unit, extra);
+    const snap = snapshotPursuitBoostCharges(unit);
+    executeSkillOutputs(ctx, unit, skill, [extra]);
+    consumePursuitBoostOnCast(unit, snap);
+  }
   triggerPursuitCastHooks(ctx, unit, skill, targets[0]);
 }
 
@@ -12821,7 +12955,9 @@ export function applyDamage(
     inflictStatus(ctx, target, { type: 'rampage', duration: 2 }, 'passive', 'trait_tengjia');
   }
   // 七擒七纵：我军前 N 次受到伤害实例的规避判定（共享计数；判定成败都消耗 1 次，第 N 次后惩罚）
-  if (source && source.side !== target.side && resolveInstanceGuard(ctx, target, 'damage')) return;
+  // 燃烧/恐慌/妖术在挂上时已判定过，跳伤不再判定
+  const dotJudged = hit?.dotType === 'burning' || hit?.dotType === 'panic' || hit?.dotType === 'sorcery';
+  if (!dotJudged && source && source.side !== target.side && resolveInstanceGuard(ctx, target, 'damage')) return;
   // 援护代受：被援护者的普攻转由援护者承接（战报记 cover 事件，原目标本次不受伤害）。
   // 嵌套结算（反击/引爆）不再次转移，避免与 ctx.resolvingHurtHooks 下的二次 applyDamage 打架。
   if (damageSource === 'basic' && !ctx.resolvingHurtHooks) {
